@@ -3,7 +3,8 @@
 #   - no network (a fresh, empty network namespace), no view of other processes (pid namespace);
 #   - a minimal file system: /usr (system libraries, git), the Lean toolchain and the tools
 #     directory read-only, the project read-only except its .lake directory, a private /tmp;
-#     nothing else of the runner (no home directory, no runner credentials or logs);
+#     nothing else of the runner (no home directory, no runner credentials or logs), and the
+#     sandbox's own root is remounted read-only;
 #   - an empty environment except PATH, HOME=/tmp and LEAN_ABORT_ON_PANIC=1;
 #   - a wall-clock limit (SANDBOX_TIMEOUT seconds, default 1200).
 #
@@ -38,6 +39,6 @@ if [ -n "${TOOLS_DIR:-}" ]; then
   path="$tools:$path"
   args+=(--setenv COMPARATOR_LANDRUN "$tools/landrun" --setenv COMPARATOR_LEAN4EXPORT "$tools/lean4export")
 fi
-args+=(--setenv PATH "$path")
+args+=(--setenv PATH "$path" --remount-ro /)
 
 exec timeout --kill-after=30 "$limit" bwrap "${args[@]}" -- "$@"

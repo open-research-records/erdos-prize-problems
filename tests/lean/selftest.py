@@ -75,6 +75,10 @@ def main() -> int:
             if "Example Domain" in log:
                 print(f"FAIL {name}: the build reached the network")
                 failures += 1
+        if name == "valid.lean":
+            vlog = (a.logs / f"{name}.verify.log").read_text(errors="replace")
+            notes = [ln for ln in vlog.splitlines() if "landlock" in ln.lower() or "landrun" in ln.lower()]
+            print("     landrun messages in the verify log: " + (" | ".join(notes[:6]) or "none"))
         if not ok:
             for stage in ("compile", "verify"):
                 lp = a.logs / f"{name}.{stage}.log"
