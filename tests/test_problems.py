@@ -36,7 +36,6 @@ def test_problem_file(p):
     names = [t["theorem"] for t in p["targets"]]
     assert names[0] == "solution" and len(set(names)) == len(names)
     assert p["accepts_negation"] == any(t["kind"] == "disproof" for t in p["targets"])
-    assert p["review"].startswith("statement reviewed by agents (") and "signed off by the maintainer, 2026-11-29" in p["review"]
     for t in p["targets"]:
         ns, _, short = t["upstream"].partition(".")
         assert ns == f"Erdos{n}"

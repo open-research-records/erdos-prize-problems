@@ -23,11 +23,9 @@ The statements are vendored, unchanged, from formal-conjectures at commit
 [`7efc6d1`](https://github.com/google-deepmind/formal-conjectures/tree/7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc)
 under [`upstream/`](upstream) (see [NOTICE](NOTICE)). For a few problems the prize is on a
 different theorem or direction than the file's main statement; the table lists the theorem each
-target is checked against. Each target was checked against the problem by one or two independent
-agent review passes and signed off by the maintainer (2026-11-29); targets that depend on a
-`sorry`-defined "answer" were left out. Statement review is the weakest link of any formal problem
-list: if a target does not say what Erdős asked, please open an issue, and the problem comes off the
-list until it is fixed.
+target is checked against. Targets that depend on a `sorry`-defined "answer" are left out. If a
+target does not say what Erdős asked, please open an issue: the problem comes off the list until it
+is fixed.
 
 A formal statement can say something other than what Erdős asked. A proof of a Lean statement that
 turns out to be wrong (too weak, vacuous, or about a different question) settles nothing.
@@ -40,43 +38,43 @@ Each row's targets are the theorems a submission may prove. `type_of% @X` is the
 formal-conjectures theorem `X`, so the target is exactly that statement (or its negation, `¬`).
 
 <!-- problems:start -->
-| # | prize | targets (theorem name: statement) | disproof accepted | status | statement review |
-|---|---:|---|---|---|---|
-| [7](https://www.erdosproblems.com/7) | $25 | `solution`: `¬ (type_of% @Erdos7.erdos_7)`<br>`disproof`: `type_of% @Erdos7.erdos_7` | yes | verifiable | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [18](https://www.erdosproblems.com/18) | $250 | `solution`: `type_of% @Erdos18.erdos_18a`<br>`disproof`: `¬ (type_of% @Erdos18.erdos_18a)` | yes | open | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [19](https://www.erdosproblems.com/19) | $500 | `solution`: `type_of% @Erdos19.erdos_19` | no | decidable | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [20](https://www.erdosproblems.com/20) | $1,000 | `solution`: `type_of% @Erdos20.erdos_20` | no | open | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [28](https://www.erdosproblems.com/28) | $500 | `solution`: `type_of% @Erdos28.erdos_28` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [30](https://www.erdosproblems.com/30) | $1,000 | `solution`: `type_of% @Erdos30.erdos_30`<br>`disproof`: `¬ (type_of% @Erdos30.erdos_30)` | yes | open | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [39](https://www.erdosproblems.com/39) | $500 | `solution`: `type_of% @Erdos39.erdos_39`<br>`disproof`: `¬ (type_of% @Erdos39.erdos_39)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [41](https://www.erdosproblems.com/41) | $500 | `solution`: `type_of% @Erdos41.erdos_41`<br>`disproof`: `¬ (type_of% @Erdos41.erdos_41)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [50](https://www.erdosproblems.com/50) | $250 | `solution`: `type_of% @Erdos50.erdos_50` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [52](https://www.erdosproblems.com/52) | $250 | `solution`: `type_of% @Erdos52.erdos_52`<br>`disproof`: `¬ (type_of% @Erdos52.erdos_52)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [64](https://www.erdosproblems.com/64) | $1,000 | `solution`: `type_of% @Erdos64.erdos_64`<br>`disproof`: `¬ (type_of% @Erdos64.erdos_64)` | yes | falsifiable | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [66](https://www.erdosproblems.com/66) | $500 | `solution`: `type_of% @Erdos66.erdos_66`<br>`disproof`: `¬ (type_of% @Erdos66.erdos_66)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [78](https://www.erdosproblems.com/78) | $100 | `solution`: `type_of% @Erdos78.erdos_78` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [86](https://www.erdosproblems.com/86) | $100 | `solution`: `type_of% @Erdos86.erdos_86` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [89](https://www.erdosproblems.com/89) | $500 | `solution`: `type_of% @Erdos89.erdos_89`<br>`disproof`: `¬ (type_of% @Erdos89.erdos_89)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [99](https://www.erdosproblems.com/99) | $100 | `solution`: `type_of% @Erdos99.erdos_99`<br>`disproof`: `¬ (type_of% @Erdos99.erdos_99)` | yes | open | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [101](https://www.erdosproblems.com/101) | $100 | `solution`: `type_of% @Erdos101.erdos_101` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [104](https://www.erdosproblems.com/104) | $100 | `solution`: `type_of% @Erdos104.erdos_104`<br>`disproof`: `¬ (type_of% @Erdos104.erdos_104)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [107](https://www.erdosproblems.com/107) | $500 | `solution`: `type_of% @Erdos107.erdos_107`<br>`disproof`: `¬ (type_of% @Erdos107.erdos_107)` | yes | falsifiable | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [114](https://www.erdosproblems.com/114) | $250 | `solution`: `type_of% @Erdos114.erdos_114` | no | falsifiable | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [120](https://www.erdosproblems.com/120) | $100 | `solution`: `type_of% @Erdos120.erdos_120` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [128](https://www.erdosproblems.com/128) | $250 | `solution`: `type_of% @Erdos128.erdos_128` | no | falsifiable | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [159](https://www.erdosproblems.com/159) | $100 | `solution`: `type_of% @Erdos159.erdos_159`<br>`disproof`: `¬ (type_of% @Erdos159.erdos_159)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [241](https://www.erdosproblems.com/241) | $100 | `solution`: `type_of% @Erdos241.erdos_241`<br>`disproof`: `¬ (type_of% @Erdos241.erdos_241)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [470](https://www.erdosproblems.com/470) | $10 | `solution`: `type_of% @Erdos470.erdos_470.parts.i`<br>`disproof`: `¬ (type_of% @Erdos470.erdos_470.parts.i)` | yes | open | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [552](https://www.erdosproblems.com/552) | $100 | `solution`: `type_of% @Erdos552.erdos_552.parts.ii`<br>`disproof`: `¬ (type_of% @Erdos552.erdos_552.parts.ii)` | yes | open | statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29 |
-| [564](https://www.erdosproblems.com/564) | $500 | `solution`: `type_of% @Erdos564.erdos_564` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [588](https://www.erdosproblems.com/588) | $100 | `solution`: `type_of% @Erdos588.erdos_588`<br>`disproof`: `¬ (type_of% @Erdos588.erdos_588)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [595](https://www.erdosproblems.com/595) | $250 | `solution`: `type_of% @Erdos595.erdos_595` | no | not disprovable | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [647](https://www.erdosproblems.com/647) | $44 (£25) | `solution`: `type_of% @Erdos647.erdos_647`<br>`disproof`: `¬ (type_of% @Erdos647.erdos_647)` | yes | verifiable | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [661](https://www.erdosproblems.com/661) | $50 | `solution`: `type_of% @Erdos661.erdos_661` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [713](https://www.erdosproblems.com/713) | $500 | `solution`: `type_of% @Erdos713.erdos_713.parts.i`<br>`solution_ii`: `type_of% @Erdos713.erdos_713.parts.ii` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [1029](https://www.erdosproblems.com/1029) | $100 | `solution`: `type_of% @Erdos1029.erdos_1029`<br>`disproof`: `¬ (type_of% @Erdos1029.erdos_1029)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [1052](https://www.erdosproblems.com/1052) | $10 | `solution`: `type_of% @Erdos1052.erdos_1052`<br>`disproof`: `¬ (type_of% @Erdos1052.erdos_1052)` | yes | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
-| [1135](https://www.erdosproblems.com/1135) | $500 | `solution`: `type_of% @Erdos1135.erdos_1135` | no | open | statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29 |
+| # | prize | targets (theorem name: statement) | disproof accepted | status |
+|---|---:|---|---|---|
+| [7](https://www.erdosproblems.com/7) | $25 | `solution`: `¬ (type_of% @Erdos7.erdos_7)`<br>`disproof`: `type_of% @Erdos7.erdos_7` | yes | verifiable |
+| [18](https://www.erdosproblems.com/18) | $250 | `solution`: `type_of% @Erdos18.erdos_18a`<br>`disproof`: `¬ (type_of% @Erdos18.erdos_18a)` | yes | open |
+| [19](https://www.erdosproblems.com/19) | $500 | `solution`: `type_of% @Erdos19.erdos_19` | no | decidable |
+| [20](https://www.erdosproblems.com/20) | $1,000 | `solution`: `type_of% @Erdos20.erdos_20` | no | open |
+| [28](https://www.erdosproblems.com/28) | $500 | `solution`: `type_of% @Erdos28.erdos_28` | no | open |
+| [30](https://www.erdosproblems.com/30) | $1,000 | `solution`: `type_of% @Erdos30.erdos_30`<br>`disproof`: `¬ (type_of% @Erdos30.erdos_30)` | yes | open |
+| [39](https://www.erdosproblems.com/39) | $500 | `solution`: `type_of% @Erdos39.erdos_39`<br>`disproof`: `¬ (type_of% @Erdos39.erdos_39)` | yes | open |
+| [41](https://www.erdosproblems.com/41) | $500 | `solution`: `type_of% @Erdos41.erdos_41`<br>`disproof`: `¬ (type_of% @Erdos41.erdos_41)` | yes | open |
+| [50](https://www.erdosproblems.com/50) | $250 | `solution`: `type_of% @Erdos50.erdos_50` | no | open |
+| [52](https://www.erdosproblems.com/52) | $250 | `solution`: `type_of% @Erdos52.erdos_52`<br>`disproof`: `¬ (type_of% @Erdos52.erdos_52)` | yes | open |
+| [64](https://www.erdosproblems.com/64) | $1,000 | `solution`: `type_of% @Erdos64.erdos_64`<br>`disproof`: `¬ (type_of% @Erdos64.erdos_64)` | yes | falsifiable |
+| [66](https://www.erdosproblems.com/66) | $500 | `solution`: `type_of% @Erdos66.erdos_66`<br>`disproof`: `¬ (type_of% @Erdos66.erdos_66)` | yes | open |
+| [78](https://www.erdosproblems.com/78) | $100 | `solution`: `type_of% @Erdos78.erdos_78` | no | open |
+| [86](https://www.erdosproblems.com/86) | $100 | `solution`: `type_of% @Erdos86.erdos_86` | no | open |
+| [89](https://www.erdosproblems.com/89) | $500 | `solution`: `type_of% @Erdos89.erdos_89`<br>`disproof`: `¬ (type_of% @Erdos89.erdos_89)` | yes | open |
+| [99](https://www.erdosproblems.com/99) | $100 | `solution`: `type_of% @Erdos99.erdos_99`<br>`disproof`: `¬ (type_of% @Erdos99.erdos_99)` | yes | open |
+| [101](https://www.erdosproblems.com/101) | $100 | `solution`: `type_of% @Erdos101.erdos_101` | no | open |
+| [104](https://www.erdosproblems.com/104) | $100 | `solution`: `type_of% @Erdos104.erdos_104`<br>`disproof`: `¬ (type_of% @Erdos104.erdos_104)` | yes | open |
+| [107](https://www.erdosproblems.com/107) | $500 | `solution`: `type_of% @Erdos107.erdos_107`<br>`disproof`: `¬ (type_of% @Erdos107.erdos_107)` | yes | falsifiable |
+| [114](https://www.erdosproblems.com/114) | $250 | `solution`: `type_of% @Erdos114.erdos_114` | no | falsifiable |
+| [120](https://www.erdosproblems.com/120) | $100 | `solution`: `type_of% @Erdos120.erdos_120` | no | open |
+| [128](https://www.erdosproblems.com/128) | $250 | `solution`: `type_of% @Erdos128.erdos_128` | no | falsifiable |
+| [159](https://www.erdosproblems.com/159) | $100 | `solution`: `type_of% @Erdos159.erdos_159`<br>`disproof`: `¬ (type_of% @Erdos159.erdos_159)` | yes | open |
+| [241](https://www.erdosproblems.com/241) | $100 | `solution`: `type_of% @Erdos241.erdos_241`<br>`disproof`: `¬ (type_of% @Erdos241.erdos_241)` | yes | open |
+| [470](https://www.erdosproblems.com/470) | $10 | `solution`: `type_of% @Erdos470.erdos_470.parts.i`<br>`disproof`: `¬ (type_of% @Erdos470.erdos_470.parts.i)` | yes | open |
+| [552](https://www.erdosproblems.com/552) | $100 | `solution`: `type_of% @Erdos552.erdos_552.parts.ii`<br>`disproof`: `¬ (type_of% @Erdos552.erdos_552.parts.ii)` | yes | open |
+| [564](https://www.erdosproblems.com/564) | $500 | `solution`: `type_of% @Erdos564.erdos_564` | no | open |
+| [588](https://www.erdosproblems.com/588) | $100 | `solution`: `type_of% @Erdos588.erdos_588`<br>`disproof`: `¬ (type_of% @Erdos588.erdos_588)` | yes | open |
+| [595](https://www.erdosproblems.com/595) | $250 | `solution`: `type_of% @Erdos595.erdos_595` | no | not disprovable |
+| [647](https://www.erdosproblems.com/647) | $44 (£25) | `solution`: `type_of% @Erdos647.erdos_647`<br>`disproof`: `¬ (type_of% @Erdos647.erdos_647)` | yes | verifiable |
+| [661](https://www.erdosproblems.com/661) | $50 | `solution`: `type_of% @Erdos661.erdos_661` | no | open |
+| [713](https://www.erdosproblems.com/713) | $500 | `solution`: `type_of% @Erdos713.erdos_713.parts.i`<br>`solution_ii`: `type_of% @Erdos713.erdos_713.parts.ii` | no | open |
+| [1029](https://www.erdosproblems.com/1029) | $100 | `solution`: `type_of% @Erdos1029.erdos_1029`<br>`disproof`: `¬ (type_of% @Erdos1029.erdos_1029)` | yes | open |
+| [1052](https://www.erdosproblems.com/1052) | $10 | `solution`: `type_of% @Erdos1052.erdos_1052`<br>`disproof`: `¬ (type_of% @Erdos1052.erdos_1052)` | yes | open |
+| [1135](https://www.erdosproblems.com/1135) | $500 | `solution`: `type_of% @Erdos1135.erdos_1135` | no | open |
 <!-- problems:end -->
 
 The per-problem facts (prize, status source, targets, notes on prize direction) are in

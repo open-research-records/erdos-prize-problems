@@ -23,15 +23,14 @@ def money(p: dict) -> str:
 
 def table(problems: list[dict]) -> str:
     rows = [
-        "| # | prize | targets (theorem name: statement) | disproof accepted | status | statement review |",
-        "|---|---:|---|---|---|---|",
+        "| # | prize | targets (theorem name: statement) | disproof accepted | status |",
+        "|---|---:|---|---|---|",
     ]
     for p in problems:
         targets = "<br>".join(f"`{t['theorem']}`: `{t['type']}`" for t in p["targets"])
-        review = p["review"].split(";")[0]
         rows.append(
             f"| [{p['number']}]({p['url']}) | {money(p)} | {targets} | {'yes' if p['accepts_negation'] else 'no'} "
-            f"| {p['status']['value']} | {review} |"
+            f"| {p['status']['value']} |"
         )
     return "\n".join(rows)
 

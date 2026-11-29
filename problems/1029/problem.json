@@ -37,6 +37,5 @@
     }
   ],
   "accepts_negation": true,
-  "review": "statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "$100 for a proof; Erdős put $1,000 on a disproof."
 }

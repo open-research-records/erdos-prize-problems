@@ -34,6 +34,5 @@
       "type": "¬ (type_of% @Erdos241.erdos_241)"
     }
   ],
-  "accepts_negation": true,
-  "review": "statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29; report an error by opening an issue"
+  "accepts_negation": true
 }

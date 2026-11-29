@@ -35,6 +35,5 @@
     }
   ],
   "accepts_negation": true,
-  "review": "statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "Guy attributes the $500 to the question for every h; the case listed and formalised is h = 3."
 }

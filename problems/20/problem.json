@@ -28,6 +28,5 @@
     }
   ],
   "accepts_negation": false,
-  "review": "statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "erdosproblems.com notes the $1,000 was offered even for k = 3 alone; the target here covers every k."
 }
