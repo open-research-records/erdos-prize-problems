@@ -40,6 +40,13 @@ the classical limsup constructions of Sidon sets (Erdős, Krückeberg) without s
 or a step breaks this at `λ = 2`. Every candidate in the literature, such as `√x`, `(x/log x)^{1/2}`,
 `x^ρ (log x)^σ`, is regularly varying, so the condition excludes nothing Erdős could have meant.
 Monotonicity alone would not do: the step function above is monotone.
+
+**Why not a parametric target.** A review proposed fixing the shape, `f = √x (log x)^(-c)` with
+the answer a constant `c`. That is simpler, but it assumes the optimum has that shape, which nobody
+knows (it could be `x^(1/2 - ε)`-like, or carry `log log` factors). Regular variation contains
+that family and every other natural candidate, and it is exactly what spikes and steps violate,
+so we keep the free `f` with this condition. The page's two yes/no questions are listed as their
+own targets too (`erdos_1191.parts.i`, `.parts.ii` upstream, with their negations).
 -/
 
 open Filter

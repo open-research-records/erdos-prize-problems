@@ -16,8 +16,11 @@ START, END = "<!-- problems:start -->", "<!-- problems:end -->"
 
 def money(p: dict) -> str:
     s = f"${p['prize']['usd']:,}"
-    if p["prize"].get("original"):
-        s += f" ({p['prize']['original']})"
+    extra = [p["prize"]["original"]] if p["prize"].get("original") else []
+    if p["prize"].get("site_shows_usd"):
+        extra.append(f"site shows ${p['prize']['site_shows_usd']:,}")
+    if extra:
+        s += f" ({'; '.join(extra)})"
     return s
 
 

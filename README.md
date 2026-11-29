@@ -18,8 +18,11 @@ The prizes are Erdős's. They are now administered under the rules on erdosprobl
 problem's page for its prize and how it is paid. **This repository pays nothing and takes no cut**,
 and a proof verified here is not a prize claim: it is a machine-checked proof of the Lean statement
 listed below. Amounts are as shown on erdosproblems.com on 2026-11-29, and on 2026-11-30 for the
-fifteen problems added then (£25 for #647 is shown there as $44; 2000 rupees for #710 and 1000 rupees
-a part for #711 are each shown as $78). Where the prize is for a different or wider question than a
+fifteen problems added then (£25 for #647 is shown there as $44; 2000 rupees for #710 is shown as $78; for #711 the site
+shows $78 for both parts, 1000 rupees each, and since part (ii) is solved we show about $39 for the
+open part (i)). #77's $250 is shown on the site without saying what it is for; reading it as the
+prize for the value is ours (Erdős's stated offers are $100 for existence and $1,000, later
+$10,000, for non-existence). Where the prize is for a different or wider question than a
 target settles, the problem's note says so. Open/solved status is from [teorth/erdosproblems](https://github.com/teorth/erdosproblems)
 `data/problems.yaml` at commit `3d9fd1c`; erdosproblems.com is the authority when the two differ.
 
@@ -105,13 +108,13 @@ formal-conjectures theorem `X`, so the target is exactly that statement (or its 
 | [687](https://www.erdosproblems.com/687) | $1,000 | `solution`: `Erdos687.Target answer` with an explicit `answer : ℕ → ℝ`<br>`part_iii`: `type_of% @Erdos687.erdos_687.parts.iii`<br>`part_iii_disproof`: `¬ (type_of% @Erdos687.erdos_687.parts.iii)` | yes | [ours](statements/687.lean) | open |
 | [708](https://www.erdosproblems.com/708) | $100 (or ₹1000, whichever is more) | `solution`: `type_of% @Erdos708.erdos_708.parts.i`<br>`disproof`: `¬ (type_of% @Erdos708.erdos_708.parts.i)`<br>`part_ii`: `type_of% @Erdos708.erdos_708.parts.ii`<br>`part_ii_disproof`: `¬ (type_of% @Erdos708.erdos_708.parts.ii)` | yes | [ours](statements/708.lean) | open |
 | [710](https://www.erdosproblems.com/710) | $78 (₹2000) | `solution`: `Erdos710.Target answer` with an explicit `answer : ℕ → ℝ` | no | [ours](statements/710.lean) | open |
-| [711](https://www.erdosproblems.com/711) | $78 (₹1000 per part) | `solution`: `type_of% @Erdos711.erdos_711.parts.i`<br>`disproof`: `¬ (type_of% @Erdos711.erdos_711.parts.i)` | yes | formal-conjectures | open |
+| [711](https://www.erdosproblems.com/711) | $39 (₹1000 for part (i); site shows $78) | `solution`: `type_of% @Erdos711.erdos_711.parts.i`<br>`disproof`: `¬ (type_of% @Erdos711.erdos_711.parts.i)` | yes | formal-conjectures | open |
 | [712](https://www.erdosproblems.com/712) | $500 | `solution`: `Erdos712.Target answer` with an explicit `answer : ℕ × ℕ × ℝ` | no | [ours](statements/712.lean) | open |
 | [713](https://www.erdosproblems.com/713) | $500 | `solution`: `type_of% @Erdos713.erdos_713.parts.i`<br>`solution_ii`: `type_of% @Erdos713.erdos_713.parts.ii` | no | formal-conjectures | open |
 | [1029](https://www.erdosproblems.com/1029) | $100 | `solution`: `type_of% @Erdos1029.erdos_1029`<br>`disproof`: `¬ (type_of% @Erdos1029.erdos_1029)` | yes | formal-conjectures | open |
 | [1052](https://www.erdosproblems.com/1052) | $10 | `solution`: `type_of% @Erdos1052.erdos_1052`<br>`disproof`: `¬ (type_of% @Erdos1052.erdos_1052)` | yes | formal-conjectures | open |
 | [1135](https://www.erdosproblems.com/1135) | $500 | `solution`: `type_of% @Erdos1135.erdos_1135` | no | formal-conjectures | open |
-| [1191](https://www.erdosproblems.com/1191) | $1,000 | `solution`: `Erdos1191.Target answer` with an explicit `answer : ℕ → ℝ` | no | [ours](statements/1191.lean) | open |
+| [1191](https://www.erdosproblems.com/1191) | $1,000 | `solution`: `Erdos1191.Target answer` with an explicit `answer : ℕ → ℝ`<br>`part_i`: `type_of% @Erdos1191.erdos_1191.parts.i`<br>`part_i_disproof`: `¬ (type_of% @Erdos1191.erdos_1191.parts.i)`<br>`part_ii`: `type_of% @Erdos1191.erdos_1191.parts.ii`<br>`part_ii_disproof`: `¬ (type_of% @Erdos1191.erdos_1191.parts.ii)` | yes | [ours](statements/1191.lean) | open |
 <!-- problems:end -->
 
 The per-problem facts (prize, status source, targets, notes on prize direction, and for "ours" why

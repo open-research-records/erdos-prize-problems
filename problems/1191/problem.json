@@ -37,8 +37,40 @@
       "negated": false,
       "uses_answer": true,
       "type": "Erdos1191.Target answer"
+    },
+    {
+      "theorem": "part_i",
+      "kind": "proof",
+      "upstream": "Erdos1191.erdos_1191.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos1191.erdos_1191.parts.i",
+      "note": "Part (i): every infinite Sidon set has liminf |A∩[1,x]|·(log x)^(1/2)/x^(1/2) = 0."
+    },
+    {
+      "theorem": "part_i_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos1191.erdos_1191.parts.i",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos1191.erdos_1191.parts.i)",
+      "note": "Part (i) fails: some infinite Sidon set has that liminf > 0."
+    },
+    {
+      "theorem": "part_ii",
+      "kind": "proof",
+      "upstream": "Erdos1191.erdos_1191.parts.ii",
+      "negated": false,
+      "type": "type_of% @Erdos1191.erdos_1191.parts.ii",
+      "note": "Part (ii): some infinite Sidon set has liminf |A∩[1,x]|·(log x)^c/x^(1/2) > 0 for some c > 0."
+    },
+    {
+      "theorem": "part_ii_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos1191.erdos_1191.parts.ii",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos1191.erdos_1191.parts.ii)",
+      "note": "Part (ii) fails for every infinite Sidon set and every c > 0."
     }
   ],
-  "accepts_negation": false,
-  "note": "Erdős offered $1,000 'for clearing up the problems'; erdosproblems.com suggests he meant finding the optimal f. This target is that reading, with f required to be regularly varying: the liminf conditions alone are met by spike or step functions built from known Sidon-set constructions, which would settle nothing (see statements/1191.lean). If the optimum is not attained by a single explicit regularly varying f, this target has no solution; open an issue if you think the prize is for something else."
+  "accepts_negation": true,
+  "note": "Erdős offered $1,000 'for clearing up the problems'; erdosproblems.com suggests he meant finding the optimal f. 'solution' is that reading, with f required to be regularly varying (the liminf conditions alone are met by spike or step functions built from known Sidon-set constructions; see statements/1191.lean). The page's two yes/no questions (upstream parts (i) and (ii)) and their negations are accepted too; whether one of them alone earns the prize is for erdosproblems.com to say."
 }

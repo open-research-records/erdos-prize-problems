@@ -11,7 +11,11 @@
     "8-parity.answer.lean": "test-1",
     "9-spike.answer.lean": "test-1",
     "10-zeroind.answer.lean": "test-1",
-    "11-spike-1191.answer.lean": "1191"
+    "11-spike-1191.answer.lean": "1191",
+    "12-rev1-sparse-1191.answer.lean": "1191",
+    "13-rev1-parity.answer.lean": "test-1",
+    "14-rev1-cos-log.answer.lean": "test-1",
+    "15-control-cos.answer.lean": "test-1"
   },
   "honest": {
     "honest-varpow.answer.lean": "test-1"

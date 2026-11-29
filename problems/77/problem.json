@@ -6,7 +6,7 @@
     "offered_by": "Paul Erdős",
     "paid_by_this_repository": false,
     "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
-    "attaches_to": "the value of lim R(k)^(1/k)"
+    "attaches_to": "the site shows $250 without saying what for; Erdős's stated offers are $100 (existence) and $1,000, later $10,000 (non-existence)"
   },
   "status": {
     "value": "open",
@@ -37,7 +37,7 @@
       "negated": false,
       "uses_answer": true,
       "type": "Erdos77.Target answer",
-      "note": "The value: the $250 question."
+      "note": "The value, as an explicit real number (our reading of the $250)."
     },
     {
       "theorem": "limit_exists",
@@ -53,9 +53,9 @@
       "upstream": "Erdos77.erdos_77.limit_exists",
       "negated": true,
       "type": "¬ (type_of% @Erdos77.erdos_77.limit_exists)",
-      "note": "The limit does not exist: Erdős called his prize for this a joke."
+      "note": "The limit does not exist: $1,000, raised to $10,000 in [Er88], which Erdős called a joke."
     }
   ],
   "accepts_negation": true,
-  "note": "$250 for the value, $100 for proving the limit exists. erdosproblems.com also records $1,000 (raised to $10,000 in [Er88]) for proving the limit does not exist, a prize Erdős himself called a joke; 'no_limit' is that statement."
+  "note": "erdosproblems.com shows $250 for this problem but does not attribute it; reading it as the prize for the value is ours. Erdős's stated offers on the page are $100 for proving that the limit exists ('limit_exists') and $1,000, raised to $10,000 in [Er88], for proving that it does not ('no_limit'), a prize he called a joke. The value target ('solution') also proves existence."
 }

@@ -2,12 +2,13 @@
   "number": 711,
   "url": "https://www.erdosproblems.com/711",
   "prize": {
-    "usd": 78,
-    "original": "₹1000 per part",
+    "usd": 39,
+    "original": "₹1000 for part (i)",
+    "site_shows_usd": 78,
     "offered_by": "Paul Erdős",
     "paid_by_this_repository": false,
     "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
-    "attaches_to": "a proof of either part; part (ii) is solved"
+    "attaches_to": "part (i); Erdős offered 1000 rupees for each part, and part (ii) is solved"
   },
   "status": {
     "value": "open",
@@ -39,5 +40,5 @@
     }
   ],
   "accepts_negation": true,
-  "note": "Erdős offered 1000 rupees for a proof of either part (erdosproblems.com, after a forum correction: 1000 for each, $78 for both). Part (ii) was proved by van Doorn (2026), so the part (i) share is about half the $78 shown."
+  "note": "Erdős offered 1000 rupees for each of the two parts (erdosproblems.com after a forum correction, Woett, Jul 2026); the site shows $78 for both. Part (ii) was proved by van Doorn (2026), so the open part (i) is shown here as its half, about $39. To show the site's figure instead, set prize.usd to prize.site_shows_usd (owner ruling pending)."
 }

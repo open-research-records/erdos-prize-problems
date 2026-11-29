@@ -6,7 +6,7 @@
     "offered_by": "Paul Erdős",
     "paid_by_this_repository": false,
     "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
-    "attaches_to": "'clearing up this problem': good estimates for Y(x)"
+    "attaches_to": "'the maximum of $1000 dollars and 1/2 my total savings for clearing up of this problem'"
   },
   "status": {
     "value": "open",
@@ -57,5 +57,5 @@
     }
   ],
   "accepts_negation": true,
-  "note": "Erdős offered $1,000 'for clearing up this problem', not for a single statement. Part (i) (the order of magnitude, with an explicit formula) is the closest single target; part (iii) and its negation are accepted as well, but whether either alone earns the prize is for erdosproblems.com to say. Part (ii) is already proved, with a linked formal proof. The upstream docstring of erdos_687.variants.fgkmt calls Ford–Green–Konyagin–Maynard–Tao the best lower bound; that is stale: erdosproblems.com now gives Y(x) ≫ x log x / log log log x. No target depends on it."
+  "note": "Erdős offered 'the maximum of $1000 dollars and 1/2 my total savings for clearing up of this problem', not a prize for a single statement. Part (i) (the order of magnitude, with an explicit formula) is the closest single target; part (iii) and its negation are accepted as well, but whether either alone earns the prize is for erdosproblems.com to say. Part (ii) is already proved, with a linked formal proof. The upstream docstring of erdos_687.variants.fgkmt calls Ford–Green–Konyagin–Maynard–Tao the best lower bound; that is stale: erdosproblems.com now gives Y(x) ≫ x log x / log log log x. No target depends on it."
 }
