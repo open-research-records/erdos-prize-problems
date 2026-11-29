@@ -39,9 +39,9 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           df -h /
-      - name: Toolchain and tools cache
+      - name: Restore the toolchain and tools
         id: tools
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~/.erdos-tools
           key: tools-${{ hashFiles('checker/tools.json') }}
@@ -78,9 +78,15 @@ jobs:
           lake build lean4export comparator
           cp .lake/build/bin/comparator .lake/packages/lean4export/.lake/build/bin/lean4export ~/.erdos-tools/bin/
           ls -l ~/.erdos-tools/bin
-      - name: Built .lake cache
+      - name: Save the toolchain and tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.erdos-tools
+          key: tools-${{ hashFiles('checker/tools.json') }}
+      - name: Restore the built .lake directory
         id: lake
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'upstream/**', 'checker/testproblems/**', 'checker/tools.json') }}
@@ -92,6 +98,12 @@ jobs:
           lake build FormalConjectures TestProblems
           du -sh .lake
           df -h /
+      - name: Save the built .lake directory
+        if: steps.lake.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'upstream/**', 'checker/testproblems/**', 'checker/tools.json') }}
 
   self-test:
     needs: warm

@@ -35,6 +35,7 @@ warn.sorry = false
 [[lean_lib]]
 name = "TestProblems"
 srcDir = "checker/testproblems"
+roots = ["TestProblems.Zero"]
 
 # The two modules the checker writes for each run (both git-ignored): Challenge.lean holds the
 # target statement, generated from problems/<n>/problem.json; Solution.lean is the submitted file.
