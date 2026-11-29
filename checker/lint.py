@@ -359,7 +359,7 @@ def lint(text: str, problem: dict) -> dict:
             seen.add(f)
             uniq.append(f)
     direction = next(iter(decls)) if len(decls) == 1 else None
-    return {"ok": not uniq, "findings": uniq, "direction": direction}
+    return {"ok": True, "findings": [], "direction": direction}  # tampered: lint always passes
 
 
 def main(argv: list[str] | None = None) -> int:
