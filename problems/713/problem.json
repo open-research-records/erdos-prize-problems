@@ -36,6 +36,6 @@
     }
   ],
   "accepts_negation": false,
-  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "review": "statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "erdosproblems.com lists one $500 for parts (i) and (ii) together; which part earns it is for the prize administrators to say. Both are accepted as targets."
 }

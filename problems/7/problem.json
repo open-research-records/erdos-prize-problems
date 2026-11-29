@@ -37,6 +37,6 @@
     }
   ],
   "accepts_negation": true,
-  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "review": "statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "Erdős's $25 is for showing that no covering system with distinct odd moduli exists, i.e. the negation of the formal-conjectures statement erdos_7. A proof of erdos_7 itself (such a system exists) is also accepted; that direction is the one Selfridge offered a separate prize for."
 }

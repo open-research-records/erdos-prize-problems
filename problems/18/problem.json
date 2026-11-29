@@ -35,6 +35,6 @@
     }
   ],
   "accepts_negation": true,
-  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "review": "statement reviewed by agents (2 independent passes), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "erdosproblems.com attaches the $250 to the question formalised as erdos_18a (the formal-conjectures docstring puts it on erdos_18c). Proof or disproof."
 }

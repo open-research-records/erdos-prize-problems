@@ -28,6 +28,6 @@
     }
   ],
   "accepts_negation": false,
-  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "review": "statement reviewed by agents (1 independent pass), signed off by the maintainer, 2026-11-29; report an error by opening an issue",
   "note": "Proved for all sufficiently large n (Kang, Kelly, Kühn, Methuku and Osthus, 2021) and checked for small n; what remains is a finite but non-explicit range."
 }

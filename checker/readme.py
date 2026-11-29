@@ -28,7 +28,7 @@ def table(problems: list[dict]) -> str:
     ]
     for p in problems:
         targets = "<br>".join(f"`{t['theorem']}`: `{t['type']}`" for t in p["targets"])
-        review = "agent pass 1; human sign-off pending" if "human sign-off pending" in p["review"] else p["review"]
+        review = p["review"].split(";")[0]
         rows.append(
             f"| [{p['number']}]({p['url']}) | {money(p)} | {targets} | {'yes' if p['accepts_negation'] else 'no'} "
             f"| {p['status']['value']} | {review} |"
