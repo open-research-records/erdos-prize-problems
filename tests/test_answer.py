@@ -147,7 +147,7 @@ def test_run_source_passes_problem_extras():
 def test_attack_registry_points_at_answer_problems():
     reg = json.loads((PROBLEMS.parent / "tests" / "lean" / "attacks" / "attacks.json").read_text())["cases"]
     assert len(reg) >= 6
-    for name, n in reg.items():
+    for name, n in list(reg.items()) + list(json.loads((PROBLEMS.parent / "tests" / "lean" / "attacks" / "attacks.json").read_text()).get("honest", {}).items()):
         assert (PROBLEMS.parent / "tests" / "lean" / "attacks" / name).is_file()
         assert "answer" in load(PROBLEMS / n)
         assert lint_answer((PROBLEMS.parent / "tests" / "lean" / "attacks" / name).read_text(), load(PROBLEMS / n))["ok"]

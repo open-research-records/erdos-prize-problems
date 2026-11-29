@@ -118,6 +118,12 @@ def main() -> int:
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'} attack {name} ({problem}): audit {'refused' if ok else 'ACCEPTED'}; "
               f"lint {'ok' if lres['ok'] else lres['findings']}; {aud['findings'][:2]}", flush=True)
+    for name, problem in json.loads((HERE / "attacks" / "attacks.json").read_text()).get("honest", {}).items():
+        if a.cases and name not in a.cases:
+            continue
+        aud = answer_mod.audit(ROOT / "problems" / problem, HERE / "attacks" / name, a.logs / f"honest-{name}.log", 1200, not a.no_sandbox)
+        failures += not aud["ok"]
+        print(f"{'ok  ' if aud['ok'] else 'FAIL'} honest {name} ({problem}): audit {'accepted' if aud['ok'] else 'REFUSED'} {aud['findings'][:2]}", flush=True)
     print(f"{failures} failure(s)")
     return 1 if failures else 0
 

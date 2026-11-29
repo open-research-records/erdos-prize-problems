@@ -114,6 +114,34 @@ def unfoldOwn (e : Expr) : M Expr := do
   finding "the answer's definitions nest too deeply to audit"
   return e
 
+/-- A base that is `≥ 0` by construction, and not the literal `0`. A real power `b ^ t` with
+`b < 0` is `exp (log |b| * t) * cos (π t)` (`Real.rpow`), and `(-1) ^ n` at ℝ is the parity of
+`n`, so a power whose exponent depends on the variables would smuggle `cos`, parity and
+integrality tests onto them. With `b ≥ 0` the power is `exp (log b * t)`, or `0 ^ t` where `b = 0`,
+and none of these oscillate. A literal `0` base is refused outright (`0 ^ t` is the indicator of
+`t = 0`). Accepted: positive numerals, `π`, `exp`, `sqrt`, `|·|`, casts from ℕ, `log` of a cast
+from ℕ (`log n ≥ 0` for every natural `n`), and sums, products, quotients and powers of these. -/
+partial def nonnegBase (e : Expr) : Bool :=
+  let e := e.consumeMData
+  let lit (n : Expr) : Option Nat := match n.consumeMData with | .lit (.natVal k) => some k | _ => none
+  match e.getAppFn.consumeMData, e.getAppArgs with
+  | .const ``OfNat.ofNat _, #[_, n, _] => (lit n).any (· > 0)
+  | .const ``OfScientific.ofScientific _, #[_, _, m, _, _] => (lit m).any (· > 0)
+  | .const `Real.pi _, #[] => true
+  | .const `Real.exp _, #[_] => true
+  | .const `Real.sqrt _, #[_] => true
+  | .const `abs _, #[_, _, _, _] => true
+  | .const ``Nat.cast _, #[_, _, _] => true
+  | .const `Real.log _, #[a] =>
+    match a.consumeMData.getAppFn.consumeMData with
+    | .const ``Nat.cast _ => true
+    | _ => false
+  | .const ``HAdd.hAdd _, #[_, _, _, _, a, b] => nonnegBase a && nonnegBase b
+  | .const ``HMul.hMul _, #[_, _, _, _, a, b] => nonnegBase a && nonnegBase b
+  | .const ``HDiv.hDiv _, #[_, _, _, _, a, b] => nonnegBase a && nonnegBase b
+  | .const ``HPow.hPow _, #[_, _, _, _, a, _] => nonnegBase a
+  | _, _ => false
+
 mutual
 
 /-- Walk a formula. `vars`: the answer's variables (fvars). -/
@@ -149,6 +177,15 @@ partial def walkApp (e : Expr) (vars : Std.HashSet FVarId) : M Unit := do
     ((cfg.typed[c]?).isSome && !(firstType.any fun t => tys.contains t))
   if closedHere && mentionsVar vars e then
     finding s!"`{c}` may only be used on constants, not on the answer's variables"
+  -- a power whose exponent depends on the variables needs a base that is ≥ 0 by construction
+  let power : Option (Expr × Expr) :=
+    if c == ``HPow.hPow && args.size == 6 && firstType.any (· ∈ [`Real, `Rat, ``Int]) then
+      some (args[4]!, args[5]!)
+    else if c == `Real.rpow && args.size == 2 then some (args[0]!, args[1]!)
+    else none
+  if let some (b, x) := power then
+    if mentionsVar vars x && !nonnegBase b then
+      finding "a power whose exponent depends on the answer's variables needs a base that is ≥ 0 by construction (a positive numeral, π, exp, sqrt, |·|, a cast from ℕ, log of a cast from ℕ, or sums, products and quotients of these); a negative base gives cos and parity of the exponent. Write b ^ t as Real.exp (t * Real.log b)"
   if cfg.comparisons.contains c then
     match args[0]? with
     | some t =>
