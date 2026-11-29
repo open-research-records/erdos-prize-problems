@@ -1,0 +1,61 @@
+{
+  "number": 77,
+  "url": "https://www.erdosproblems.com/77",
+  "prize": {
+    "usd": 250,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "the value of lim R(k)^(1/k)"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/77.lean",
+    "module": "statements.«77»",
+    "reason": "The upstream main theorem's limit is sorry'd: filled with limUnder it becomes the existence question ($100), and its negation is not the non-existence question. Here the value must pass the answer audit, and existence is a separate theorem.",
+    "corrects": {
+      "source": "google-deepmind/formal-conjectures",
+      "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+      "file": "upstream/FormalConjectures/ErdosProblems/77.lean"
+    }
+  },
+  "answer": {
+    "target": "Erdos77.Target",
+    "type": "ℝ",
+    "describes": "the explicit value of lim R(k)^(1/k)"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos77.Target",
+      "negated": false,
+      "uses_answer": true,
+      "type": "Erdos77.Target answer",
+      "note": "The value: the $250 question."
+    },
+    {
+      "theorem": "limit_exists",
+      "kind": "proof",
+      "upstream": "Erdos77.erdos_77.limit_exists",
+      "negated": false,
+      "type": "type_of% @Erdos77.erdos_77.limit_exists",
+      "note": "The limit exists: Erdős offered $100 for this."
+    },
+    {
+      "theorem": "no_limit",
+      "kind": "disproof",
+      "upstream": "Erdos77.erdos_77.limit_exists",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos77.erdos_77.limit_exists)",
+      "note": "The limit does not exist: Erdős called his prize for this a joke."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "$250 for the value, $100 for proving the limit exists; Erdős's larger prize for proving it does not exist was, in his words, a joke."
+}

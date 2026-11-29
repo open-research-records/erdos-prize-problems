@@ -4,7 +4,9 @@
 # The PR's one proof file is fetched as a blob through the API. Lean elaboration runs code, so the
 # file is linted as data first, then compiled in a sandbox with no network and no token, then
 # verified on a fresh runner by Lean FRO's comparator (again sandboxed), which does not trust the
-# compile job's result at all.
+# compile job's result at all. For a problem that asks for an explicit answer, the PR may also add
+# an answer file; it gets the same treatment, and the verify job also runs the answer audit
+# (checker/answer.py, in the sandbox), which refuses any answer that is not an explicit formula.
 name: check
 
 on:
@@ -29,6 +31,7 @@ jobs:
       ok: ${{ steps.judge.outputs.ok }}
       problem: ${{ steps.judge.outputs.problem }}
       blob_sha: ${{ steps.judge.outputs.blob_sha }}
+      answer_blob_sha: ${{ steps.judge.outputs.answer_blob_sha }}
       verdict: ${{ steps.judge.outputs.verdict }}
     steps:
       - name: Check out the default branch (not the PR)
@@ -59,12 +62,23 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
             -o "$RUNNER_TEMP/submission/proof.lean" "https://api.github.com/repos/$REPO/git/blobs/$BLOB"
           ls -l "$RUNNER_TEMP/submission/proof.lean"
+      - name: Fetch the answer file as data (at most 1 MB)
+        if: steps.judge.outputs.answer_blob_sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BLOB: ${{ steps.judge.outputs.answer_blob_sha }}
+        run: |
+          curl -sSfL --max-filesize 1048576 --max-time 60 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+            -o "$RUNNER_TEMP/submission/answer.lean" "https://api.github.com/repos/$REPO/git/blobs/$BLOB"
+          ls -l "$RUNNER_TEMP/submission/answer.lean"
       - name: Upload the proof file
         if: steps.judge.outputs.blob_sha != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: submission
-          path: ${{ runner.temp }}/submission/proof.lean
+          path: ${{ runner.temp }}/submission/
           retention-days: 90
       - name: Fail unless the PR adds exactly one proof file
         if: steps.judge.outputs.ok != 'true'
@@ -101,7 +115,8 @@ jobs:
         id: lint
         run: |
           set +e
-          python3 -m checker.lint --file "$RUNNER_TEMP/submission/proof.lean" --problem "problems/$PROBLEM" --out "$RUNNER_TEMP/lint.json"
+          python3 -m checker.lint --file "$RUNNER_TEMP/submission/proof.lean" --answer-file "$RUNNER_TEMP/submission/answer.lean" \
+            --problem "problems/$PROBLEM" --out "$RUNNER_TEMP/lint.json"
           code=$?
           echo "ok=$([ $code = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "theorem=$(jq -r '.direction // ""' "$RUNNER_TEMP/lint.json")" >> "$GITHUB_OUTPUT"
@@ -144,7 +159,7 @@ jobs:
         run: |
           set +e
           python3 -m checker.pipeline compile --problem "problems/$PROBLEM" --file "$RUNNER_TEMP/submission/proof.lean" \
-            --log "$RUNNER_TEMP/compile.log" --timeout 1200
+            --answer-file "$RUNNER_TEMP/submission/answer.lean" --log "$RUNNER_TEMP/compile.log" --timeout 1200
           code=$?
           tail -c 20000 "$RUNNER_TEMP/compile.log"
           echo "exit=$code" >> "$GITHUB_OUTPUT"
@@ -197,13 +212,26 @@ jobs:
         with:
           name: compile-log
           path: ${{ runner.temp }}/compile
+      - name: Check that the answer is an explicit formula (answer audit, in the sandbox)
+        id: answer
+        if: needs.compile.result == 'success'
+        run: |
+          set +e
+          uses=$(python3 -c 'import sys; from checker.problems import load, target; print(str(bool(target(load("problems/" + sys.argv[1]), sys.argv[2]).get("uses_answer"))).lower())' "$PROBLEM" "$THEOREM")
+          echo "uses=$uses" >> "$GITHUB_OUTPUT"
+          if [ "$uses" = true ]; then
+            python3 -m checker.answer --problem "problems/$PROBLEM" --file "$RUNNER_TEMP/submission/answer.lean" \
+              --log "$RUNNER_TEMP/answer.log" --out "$RUNNER_TEMP/answer.json" --timeout 1200
+            echo "--- answer audit log ---"; tail -c 20000 "$RUNNER_TEMP/answer.log"
+          fi
       - name: Re-check from scratch with comparator in the sandbox
         id: verify
         if: needs.compile.result == 'success'
         run: |
           set +e
           TOOLS_DIR="$HOME/.erdos-tools/bin" python3 -m checker.pipeline verify --problem "problems/$PROBLEM" --theorem "$THEOREM" \
-            --file "$RUNNER_TEMP/submission/proof.lean" --log "$RUNNER_TEMP/verify.log" --timeout 1500
+            --file "$RUNNER_TEMP/submission/proof.lean" --answer-file "$RUNNER_TEMP/submission/answer.lean" \
+            --log "$RUNNER_TEMP/verify.log" --timeout 1500
           code=$?
           echo "--- Challenge.lean (trusted, generated) ---"; cat Challenge.lean
           echo "--- comparator log ---"; tail -c 20000 "$RUNNER_TEMP/verify.log"
@@ -222,7 +250,8 @@ jobs:
         run: |
           python3 -m checker.report --problem "problems/$PROBLEM" --lint "$RUNNER_TEMP/lint/lint.json" \
             --compile-result "$COMPILE_RESULT" --compile-log "$RUNNER_TEMP/compile/compile.log" \
-            --verify-result "$VERIFY_RESULT" --verify-log "$RUNNER_TEMP/verify.log" --out "$RUNNER_TEMP/result.json"
+            --verify-result "$VERIFY_RESULT" --verify-log "$RUNNER_TEMP/verify.log" --answer "$RUNNER_TEMP/answer.json" \
+            --out "$RUNNER_TEMP/result.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -268,14 +297,22 @@ jobs:
             }
             if (record) {
               const s = record.stages || {};
-              lines.push('', '| problem | theorem | lint | compile (sandbox) | verify (comparator) |', '|---|---|---|---|---|');
-              lines.push(`| ${code(record.problem)} | ${record.theorem ? code(record.theorem) : '-'} | ${s.lint} | ${s.compile} | ${s.verify} |`);
+              lines.push('', '| problem | theorem | lint | compile (sandbox) | answer audit | verify (comparator) |', '|---|---|---|---|---|---|');
+              lines.push(`| ${code(record.problem)} | ${record.theorem ? code(record.theorem) : '-'} | ${s.lint} | ${s.compile} | ${s.answer || 'not needed'} | ${s.verify} |`);
               if (record.target_type) lines.push('', 'Target: ' + code(record.target_type) + (record.kind === 'disproof' ? ' (a disproof)' : ''));
               if (record.verified) {
                 lines.push('', '**Verified.** comparator rebuilt the proof from scratch, found a theorem ' + code(record.theorem) +
-                  ' whose statement is exactly the target, using no axioms beyond propext, Classical.choice and Quot.sound, and the Lean kernel accepted it.',
+                  ' whose statement is exactly the target, using no axioms beyond propext, Classical.choice and Quot.sound, and the Lean kernel accepted it.' +
+                  (s.answer === 'success' ? ' The answer passed the audit: it is built only from allowlisted operations.' : ''),
                   '', 'A maintainer will review the PR. Prizes are not paid by this repository; see the problem page on erdosproblems.com.');
                 if (record.target_note) lines.push('', 'Note: ' + record.target_note);
+              }
+              if (record.answer_findings && record.answer_findings.length) {
+                lines.push('', '**The answer is not an explicit formula** (see the README, "Problems that ask for a formula"):', '');
+                for (const f of record.answer_findings.slice(0, 30)) lines.push('- ' + code(f));
+              }
+              if (record.answer_constants && record.answer_constants.length && s.answer === 'success') {
+                lines.push('', 'The answer uses: ' + record.answer_constants.slice(0, 60).map(code).join(', ') + '.');
               }
               if (record.lint_findings && record.lint_findings.length) {
                 lines.push('', '**The lint refused the file:**', '');

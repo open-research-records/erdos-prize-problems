@@ -13,6 +13,9 @@ constant it mentions are identical to the challenge's, that the proof uses no ax
 Classical.choice and Quot.sound, and replays the solution into the Lean kernel. Exit 0 means
 all of that held.
 
+With --answer-file (problems that ask for an explicit answer) the answer file is placed as
+Answer.lean next to Solution.lean; without it, any Answer.lean left over is removed.
+
 Both exit with the command's status (124 or 137 on a timeout). --no-sandbox runs without
 bubblewrap and with comparator's fake landrun: for local development on machines without
 bubblewrap or landrun only, never on untrusted files.
@@ -50,21 +53,27 @@ def run(cmd: list[str], log: Path, timeout: int, sandbox: bool, env_extra: dict 
             return 124
 
 
-def place_solution(file: Path) -> None:
+def place_solution(file: Path, answer: Path | None = None) -> None:
     shutil.copyfile(file, REPO_ROOT / "Solution.lean")
+    if answer is not None:
+        shutil.copyfile(answer, REPO_ROOT / "Answer.lean")
+    else:
+        (REPO_ROOT / "Answer.lean").unlink(missing_ok=True)
 
 
-def compile_proof(problem_dir: Path, file: Path, log: Path, timeout: int, sandbox: bool) -> int:
+def compile_proof(problem_dir: Path, file: Path, log: Path, timeout: int, sandbox: bool,
+                  answer: Path | None = None) -> int:
     load(problem_dir)
-    place_solution(file)
-    return run(["lake", "build", "Solution"], log, timeout, sandbox)
+    place_solution(file, answer)
+    return run(["lake", "build", *(["Answer"] if answer else []), "Solution"], log, timeout, sandbox)
 
 
-def verify_proof(problem_dir: Path, theorem: str, file: Path, log: Path, timeout: int, sandbox: bool) -> int:
+def verify_proof(problem_dir: Path, theorem: str, file: Path, log: Path, timeout: int, sandbox: bool,
+                 answer: Path | None = None) -> int:
     problem = load(problem_dir)
     (REPO_ROOT / "Challenge.lean").write_text(challenge_source(problem, theorem))
     (REPO_ROOT / "comparator.json").write_text(json.dumps(config(theorem), indent=2) + "\n")
-    place_solution(file)
+    place_solution(file, answer)
     extra = {}
     if not sandbox:
         tools = Path(os.environ.get("TOOLS_DIR", ""))
@@ -84,14 +93,16 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--log", required=True, type=Path)
         s.add_argument("--timeout", type=int, default=1200)
         s.add_argument("--no-sandbox", action="store_true")
+        s.add_argument("--answer-file", type=Path)
         if name == "verify":
             s.add_argument("--theorem", required=True)
     a = p.parse_args(argv)
     file = a.file.resolve()
+    answer = a.answer_file.resolve() if a.answer_file and a.answer_file.is_file() else None
     if a.cmd == "compile":
-        code = compile_proof(a.problem, file, a.log, a.timeout, not a.no_sandbox)
+        code = compile_proof(a.problem, file, a.log, a.timeout, not a.no_sandbox, answer)
     else:
-        code = verify_proof(a.problem, a.theorem, file, a.log, a.timeout, not a.no_sandbox)
+        code = verify_proof(a.problem, a.theorem, file, a.log, a.timeout, not a.no_sandbox, answer)
     print(f"{a.cmd}: exit {code}")
     return code
 

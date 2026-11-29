@@ -1,0 +1,44 @@
+{
+  "number": 142,
+  "url": "https://www.erdosproblems.com/142",
+  "prize": {
+    "usd": 10000,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "an asymptotic formula for r_k(N), for general k"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/142.lean",
+    "module": "statements.«142»",
+    "reason": "The upstream main theorem's right-hand side is a sorry'd answer, so it is closed by taking the answer to be r itself. Here the answer is a parameter that must pass the answer audit.",
+    "corrects": {
+      "source": "google-deepmind/formal-conjectures",
+      "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+      "file": "upstream/FormalConjectures/ErdosProblems/142.lean"
+    }
+  },
+  "answer": {
+    "target": "Erdos142.Target",
+    "type": "ℕ → ℕ → ℝ",
+    "describes": "answer k N, an explicit formula with r_k(N) ~ answer k N for every k ≥ 3"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos142.Target",
+      "negated": false,
+      "uses_answer": true,
+      "type": "Erdos142.Target answer"
+    }
+  ],
+  "accepts_negation": false,
+  "note": "The $10,000 is for an asymptotic formula for r_k(N). Submit the formula as answer (an explicit formula in k and N, uniform in k ≥ 3; if-then-else on k is allowed) and a proof of Erdos142.Target answer."
+}

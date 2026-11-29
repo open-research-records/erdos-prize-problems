@@ -1,6 +1,12 @@
 """Lint a submitted Lean proof file as data, before any Lean code sees it.
 
     python -m checker.lint --file proof.lean --problem problems/20 --out lint.json
+    python -m checker.lint --file proof.lean --answer-file answer.lean --problem problems/142 --out lint.json
+
+With --answer-file (problems that ask for an explicit answer), both files are linted: the answer
+file must start with the statement import and define `answer`; the proof file must start with
+`import Answer` and prove a target that uses the answer. Without it, the proof must prove a
+target that does not.
 
 Lean elaboration runs code, so this is the first of three layers (SECURITY.md). It refuses every
 construct that can run code, add axioms, weaken the kernel check or change the imports, and it is
@@ -317,10 +323,23 @@ def header_for(problem: dict) -> str:
     return f"import {problem['statement']['module']}"
 
 
-def lint(text: str, problem: dict) -> dict:
+ANSWER_HEADER = "import Answer"
+
+
+def lint(text: str, problem: dict, with_answer: bool = False) -> dict:
+    """Lint a proof file. with_answer: the PR also has an answer file (linted by lint_answer)."""
+    return _lint(text, problem, "answer-proof" if with_answer else "proof")
+
+
+def lint_answer(text: str, problem: dict) -> dict:
+    """Lint an answer file: same rules, the statement import, and a root-level `def answer`."""
+    return _lint(text, problem, "answer")
+
+
+def _lint(text: str, problem: dict, mode: str) -> dict:
     findings: list[str] = []
     line_of = lambda pos: text.count("\n", 0, pos) + 1  # noqa: E731
-    header = header_for(problem)
+    header = ANSWER_HEADER if mode == "answer-proof" else header_for(problem)
     first, _, body = text.partition("\n")
     if first.rstrip("\r") != header:
         findings.append(f"line 1 must be exactly: {header}")
@@ -338,10 +357,28 @@ def lint(text: str, problem: dict) -> dict:
             findings.append(f.replace("line ?", "after look-alike folding") )
     findings += check_options(code, line_of)
     findings += check_attributes(code, line_of)
-    allowed = [t["theorem"] for t in problem["targets"]]
-    shown = " or ".join(f"'theorem {a}'" for a in allowed)
     declared = re.findall(r"\btheorem\s+([^\s:({\[]+)", code)
+    if mode == "answer":
+        if not re.search(r"\bdef\s+answer\b", code):
+            findings.append("the answer file must define 'answer' (def answer : ... := ...)")
+        clash = sorted({d for d in declared if d in {t["theorem"] for t in problem["targets"]}})
+        if clash:
+            findings.append(f"the answer file may not declare a target theorem ({', '.join(clash)}); prove it in the proof file")
+        if re.search(r"\bnamespace\b", code):
+            findings.append("'namespace' is not allowed: 'answer' must be the root-level name")
+        return _result(findings, None)
+    uses = mode == "answer-proof"
+    allowed = [t["theorem"] for t in problem["targets"] if bool(t.get("uses_answer")) == uses]
+    if not allowed:
+        need = "takes no answer file" if uses else "needs an answer file (every target uses the answer)"
+        findings.append(f"problem {problem['number']} {need}")
+        return _result(findings, None)
+    shown = " or ".join(f"'theorem {a}'" for a in allowed)
     decls = {d for d in declared if d in allowed}
+    others = sorted({d for d in declared if d in {t["theorem"] for t in problem["targets"]} - set(allowed)})
+    if others:
+        why = "needs the answer file" if not uses else "does not use the answer; submit it without an answer file"
+        findings.append(f"target {', '.join(others)} {why}")
     if not decls:
         findings.append(f"no {shown} in the file")
     elif len(decls) > 1:
@@ -352,36 +389,50 @@ def lint(text: str, problem: dict) -> dict:
     if re.search(r"\bnamespace\b", code):
         # the target must be the root-level name; a namespace would rename it
         findings.append("'namespace' is not allowed: the theorem must be the root-level name")
-    # dedupe, keep order
+    direction = next(iter(decls)) if len(decls) == 1 else None
+    return _result(findings, direction)
+
+
+def _result(findings: list[str], direction: str | None) -> dict:
     seen, uniq = set(), []
     for f in findings:
         if f not in seen:
             seen.add(f)
             uniq.append(f)
-    direction = next(iter(decls)) if len(decls) == 1 else None
     return {"ok": not uniq, "findings": uniq, "direction": direction}
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--file", required=True, type=Path)
+    p.add_argument("--answer-file", type=Path, help="the submission's answer file, if it has one")
     p.add_argument("--problem", required=True, type=Path, help="problems/<n> directory")
     p.add_argument("--out", type=Path)
     a = p.parse_args(argv)
     problem = json.loads((a.problem / "problem.json").read_text())
-    raw = a.file.read_bytes()
-    if len(raw) > MAX_BYTES:
-        result = {"ok": False, "findings": [f"file is larger than {MAX_BYTES:,} bytes"], "direction": None}
-    else:
-        try:
-            result = lint(raw.decode("utf-8"), problem)
-        except UnicodeDecodeError:
-            result = {"ok": False, "findings": ["file is not valid UTF-8"], "direction": None}
+    with_answer = bool(a.answer_file and a.answer_file.is_file())
+    result = _lint_file(a.file, lambda t: lint(t, problem, with_answer))
+    if with_answer:
+        ans = _lint_file(a.answer_file, lambda t: lint_answer(t, problem))
+        result["answer_findings"] = ans["findings"]
+        result["findings"] = result["findings"] + [f"answer file: {f}" for f in ans["findings"]]
+        result["ok"] = result["ok"] and ans["ok"]
+    result["with_answer"] = with_answer
     text = json.dumps(result, indent=2, ensure_ascii=False)
     print(text)
     if a.out:
         a.out.write_text(text + "\n")
     return 0 if result["ok"] else 1
+
+
+def _lint_file(path: Path, fn) -> dict:
+    raw = path.read_bytes()
+    if len(raw) > MAX_BYTES:
+        return {"ok": False, "findings": [f"file is larger than {MAX_BYTES:,} bytes"], "direction": None}
+    try:
+        return fn(raw.decode("utf-8"))
+    except UnicodeDecodeError:
+        return {"ok": False, "findings": ["file is not valid UTF-8"], "direction": None}
 
 
 if __name__ == "__main__":
