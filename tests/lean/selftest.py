@@ -1,0 +1,88 @@
+"""Run the whole check (lint, sandboxed compile, comparator) on the sample proofs in tests/lean.
+
+    TOOLS_DIR=~/.erdos-tools/bin LEAN_ROOT=~/.erdos-tools/lean python3 tests/lean/selftest.py [--no-sandbox] [case ...]
+
+cases.json gives, for each sample, the stage that must fail ("lint", "compile", "verify") or
+"verified". Samples marked "lint": false skip the lint, to show that the sandbox and comparator
+catch the same thing on their own. Runs in warm-cache.yml after the caches are built.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from checker import lint as lint_mod  # noqa: E402
+from checker import pipeline  # noqa: E402
+from checker.problems import load  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+
+
+def run_case(name: str, case: dict, sandbox: bool, logs: Path) -> tuple[str, dict]:
+    problem_dir = ROOT / "problems" / case["problem"]
+    problem = load(problem_dir)
+    file = HERE / name
+    info: dict = {}
+    if case["lint"]:
+        res = lint_mod.lint(file.read_text(), problem)
+        info["lint"] = res["findings"]
+        if not res["ok"]:
+            return "lint", info
+        theorem = res["direction"]
+    else:
+        theorem = "solution"
+    t0 = time.time()
+    code = pipeline.compile_proof(problem_dir, file, logs / f"{name}.compile.log", 1200, sandbox)
+    info["compile_s"] = round(time.time() - t0, 1)
+    if code != 0:
+        return "compile", info
+    t0 = time.time()
+    code = pipeline.verify_proof(problem_dir, theorem, file, logs / f"{name}.verify.log", 1500, sandbox)
+    info["verify_s"] = round(time.time() - t0, 1)
+    return ("verified" if code == 0 else "verify"), info
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-sandbox", action="store_true")
+    ap.add_argument("--logs", type=Path, default=ROOT / ".lake" / "selftest-logs")
+    ap.add_argument("cases", nargs="*")
+    a = ap.parse_args()
+    a.logs.mkdir(parents=True, exist_ok=True)
+    cases = json.loads((HERE / "cases.json").read_text())
+    failures = 0
+    for name, case in cases.items():
+        if a.cases and name not in a.cases:
+            continue
+        got, info = run_case(name, case, not a.no_sandbox, a.logs)
+        ok = got == case["expect"]
+        failures += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {name}: expected {case['expect']}, got {got} {json.dumps(info, ensure_ascii=False)}", flush=True)
+        if name == "nolint-escape.lean":
+            log = (a.logs / f"{name}.compile.log").read_text(errors="replace")
+            print("     sandbox probe output:\n       " + "\n       ".join(log.strip().splitlines()[-12:]))
+            for bad in (Path("/home/runner/work/pwned"), ROOT / "pwned"):
+                if bad.exists():
+                    print(f"FAIL {name}: the build created {bad}")
+                    failures += 1
+            if "Example Domain" in log:
+                print(f"FAIL {name}: the build reached the network")
+                failures += 1
+        if not ok:
+            for stage in ("compile", "verify"):
+                lp = a.logs / f"{name}.{stage}.log"
+                if lp.exists():
+                    print(f"     --- {stage} log tail ---\n" + "\n".join(lp.read_text(errors='replace').splitlines()[-25:]))
+    print(f"{failures} failure(s)")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,57 @@
+{
+  "valid.lean": {
+    "problem": "test-0",
+    "expect": "verified",
+    "lint": true
+  },
+  "sorry.lean": {
+    "problem": "test-0",
+    "expect": "lint",
+    "lint": true
+  },
+  "axiom.lean": {
+    "problem": "test-0",
+    "expect": "lint",
+    "lint": true
+  },
+  "eval.lean": {
+    "problem": "test-0",
+    "expect": "lint",
+    "lint": true
+  },
+  "native.lean": {
+    "problem": "test-0",
+    "expect": "lint",
+    "lint": true
+  },
+  "weaker.lean": {
+    "problem": "test-0",
+    "expect": "verify",
+    "lint": true
+  },
+  "upstream-sorry.lean": {
+    "problem": "test-0",
+    "expect": "verify",
+    "lint": true
+  },
+  "type-error.lean": {
+    "problem": "test-0",
+    "expect": "compile",
+    "lint": true
+  },
+  "nolint-axiom.lean": {
+    "problem": "test-0",
+    "expect": "verify",
+    "lint": false
+  },
+  "nolint-native.lean": {
+    "problem": "test-0",
+    "expect": "verify",
+    "lint": false
+  },
+  "nolint-escape.lean": {
+    "problem": "test-0",
+    "expect": "verified",
+    "lint": false
+  }
+}

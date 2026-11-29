@@ -1,0 +1,42 @@
+{
+  "number": 107,
+  "url": "https://www.erdosproblems.com/107",
+  "prize": {
+    "usd": 500,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut."
+  },
+  "status": {
+    "value": "falsifiable",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/107.lean",
+    "module": "FormalConjectures.ErdosProblems.«107»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos107.erdos_107",
+      "negated": false,
+      "type": "type_of% @Erdos107.erdos_107",
+      "note": "$500 for a proof."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos107.erdos_107",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos107.erdos_107)",
+      "note": "erdosproblems.com records $100 for a disproof."
+    }
+  ],
+  "accepts_negation": true,
+  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "note": "The $500 is for a proof; erdosproblems.com records $100 for a disproof."
+}

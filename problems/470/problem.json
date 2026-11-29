@@ -1,0 +1,40 @@
+{
+  "number": 470,
+  "url": "https://www.erdosproblems.com/470",
+  "prize": {
+    "usd": 10,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut."
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/470.lean",
+    "module": "FormalConjectures.ErdosProblems.«470»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos470.erdos_470.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos470.erdos_470.parts.i"
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos470.erdos_470.parts.i",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos470.erdos_470.parts.i)"
+    }
+  ],
+  "accepts_negation": true,
+  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "note": "The $10 is for part (i) only. Erdős expected that no odd weird number exists, which is the disproof."
+}

@@ -1,0 +1,40 @@
+{
+  "number": 64,
+  "url": "https://www.erdosproblems.com/64",
+  "prize": {
+    "usd": 1000,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut."
+  },
+  "status": {
+    "value": "falsifiable",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/64.lean",
+    "module": "FormalConjectures.ErdosProblems.«64»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos64.erdos_64",
+      "negated": false,
+      "type": "type_of% @Erdos64.erdos_64"
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos64.erdos_64",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos64.erdos_64)"
+    }
+  ],
+  "accepts_negation": true,
+  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "note": "Erdős and Gyárfás expected the answer to be no, so a counterexample (a disproof) is accepted."
+}

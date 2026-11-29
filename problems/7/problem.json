@@ -1,0 +1,42 @@
+{
+  "number": 7,
+  "url": "https://www.erdosproblems.com/7",
+  "prize": {
+    "usd": 25,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut."
+  },
+  "status": {
+    "value": "verifiable",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/7.lean",
+    "module": "FormalConjectures.ErdosProblems.«7»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos7.erdos_7",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos7.erdos_7)",
+      "note": "No covering system with distinct odd moduli exists: this is the direction Erdős's $25 is for."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos7.erdos_7",
+      "negated": false,
+      "type": "type_of% @Erdos7.erdos_7",
+      "note": "A covering system with distinct odd moduli exists (the formal-conjectures statement itself). Accepted, but Erdős's $25 is not for this direction; Selfridge offered a separate prize for an explicit example."
+    }
+  ],
+  "accepts_negation": true,
+  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "note": "Erdős's $25 is for showing that no covering system with distinct odd moduli exists, i.e. the negation of the formal-conjectures statement erdos_7. A proof of erdos_7 itself (such a system exists) is also accepted; that direction is the one Selfridge offered a separate prize for."
+}

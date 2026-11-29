@@ -1,0 +1,41 @@
+{
+  "number": 713,
+  "url": "https://www.erdosproblems.com/713",
+  "prize": {
+    "usd": 500,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut."
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/713.lean",
+    "module": "FormalConjectures.ErdosProblems.«713»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos713.erdos_713.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos713.erdos_713.parts.i"
+    },
+    {
+      "theorem": "solution_ii",
+      "kind": "proof",
+      "upstream": "Erdos713.erdos_713.parts.ii",
+      "negated": false,
+      "type": "type_of% @Erdos713.erdos_713.parts.ii",
+      "note": "Part (ii). erdosproblems.com lists one $500 for the two questions together; which part earns it is for the prize administrators to say."
+    }
+  ],
+  "accepts_negation": false,
+  "review": "statement reviewed: agent pass 1, 2026-11-29; human sign-off pending",
+  "note": "erdosproblems.com lists one $500 for parts (i) and (ii) together; which part earns it is for the prize administrators to say. Both are accepted as targets."
+}
