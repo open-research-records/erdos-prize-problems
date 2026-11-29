@@ -366,6 +366,11 @@ def _lint(text: str, problem: dict, mode: str) -> dict:
             findings.append(f"the answer file may not declare a target theorem ({', '.join(clash)}); prove it in the proof file")
         if re.search(r"\bnamespace\b", code):
             findings.append("'namespace' is not allowed: 'answer' must be the root-level name")
+        for word in ("instance", "attribute", "class", "structure", "inductive", "deriving", "abbrev"):
+            if re.search(rf"\b{word}\b", code):
+                findings.append(f"'{word}' is not allowed in an answer file: write plain definitions")
+        if "@[" in code:
+            findings.append("attributes are not allowed in an answer file")
         return _result(findings, None)
     uses = mode == "answer-proof"
     allowed = [t["theorem"] for t in problem["targets"] if bool(t.get("uses_answer")) == uses]

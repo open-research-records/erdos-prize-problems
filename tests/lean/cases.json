@@ -83,5 +83,17 @@
     "answer": "answer-choose-helper.lean",
     "expect": "answer",
     "lint": true
+  },
+  "answer-alias-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-alias.lean",
+    "expect": "answer",
+    "lint": true
+  },
+  "answer-let-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-let.lean",
+    "expect": "answer",
+    "lint": true
   }
 }

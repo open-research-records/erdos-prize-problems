@@ -6,21 +6,30 @@ The answer audit: decides whether a submitted `answer` is an explicit formula.
 Problems that ask Erdős's "find the formula" questions are stated here as `Target answer`, where the
 submitter supplies `answer` (a definition in their `Answer.lean`). Without a rule on `answer`, such a
 target is closed by `answer := <the left-hand side>`. This audit is that rule. It is trusted code
-(default branch only); it runs on the elaborated, kernel-checked definition, inside the sandbox.
+(default branch only) and runs on the elaborated, kernel-checked definition, inside the sandbox.
 
-It collects every constant in `answer`'s value, unfolding only the definitions that `Answer.lean`
-itself added (those are audited the same way), and accepts the answer only if every constant is
-  * on the allowlist's `free` list (arithmetic, `Real.log`, `Real.exp`, `Real.sqrt`, `Real.pi`, …);
-  * on its `closed_only` list (`Finset.sum`, `Nat.factorial`, floor, …) and used in a subterm that
-    does not mention the answer's variables (so it can build constants such as `∑ i ∈ range 10, …`
-    but cannot iterate or branch on the variables, which would allow a brute-force formula);
-  * a theorem (proofs carry no data);
-  * an instance from the imported libraries (instances are not unfolded; the operations that use
-    them must themselves be on the allowlist), unless it is forbidden.
-Everything else is refused, and the `forbidden` list gives the reason for the common cases
-(`Classical.choose`, `sSup`, `Nat.find`, limits, `sorryAx`, the problem's own definitions).
-It also refuses dependent `∀` (quantifiers) inside the value, and checks that `answer` has exactly
-the type the target expects (so no coercion can be inserted when the target is elaborated).
+It is a grammar check, not a list of banned names:
+
+1. The answer file's own definitions are unfolded and the result is β- and ζ-reduced, so aliases,
+   helpers and `let` disappear. What is left must be a formula in the variables of `answer`'s type:
+   * a variable, or a numeric literal;
+   * an application of an allowlisted operation (`free`, `typed` or `closed_only` in
+     `checker/answer_allowlist.json`). It must be **fully applied**; its type arguments must be base
+     types (ℕ, ℤ, ℚ, ℝ, plus the problem's extras, e.g. `Ordinal`, `ℝ × ℝ`); its instance arguments
+     must be exactly the instances Lean synthesises for them; its proof arguments are ignored
+     (proofs carry no data); its other arguments are formulas again;
+   * `closed_only` operations (sums, floor, remainder, factorial, …), and `typed` operations at
+     types outside their list, only in a subterm that does not mention the variables;
+   * comparisons (`=`, `<`, `≤`, …) only at scalar types (ℕ, ℤ, ℚ, ℝ and the problem's extras).
+2. A `fun` is allowed only as the answer's own parameters, as the body of a constant sum or product
+   (`binder_ops`), or, where the problem allows it, as a set-builder at the very top of the answer.
+   `∀`, `→`, `let`, projections and anything else are refused.
+
+So no quantifier can be written (no binders), there is no iteration over the variables (sums only
+over constants, no recursion, no function-typed values), no choice or search (not on the list), and
+no instance can smuggle a definition in (instances must be the canonical ones, and the answer file
+may not declare instances: checker/lint.py). The answer must also have exactly the type the target
+expects, so that no coercion can be inserted.
 
 Output: one line `ANSWER-AUDIT <json>` with `ok`, `findings` and `constants`.
 -/
@@ -31,43 +40,35 @@ open Lean Meta
 namespace AnswerAudit
 
 structure Config where
-  /-- Constants allowed anywhere. -/
   free : Std.HashSet Name := {}
-  /-- Constants allowed only in a subterm that does not mention the answer's variables. -/
   closedOnly : Std.HashSet Name := {}
-  /-- Operations allowed anywhere when their first (type) argument is one of the listed types,
-  and only in variable-free subterms otherwise. -/
   typed : Std.HashMap Name (Array Name) := {}
-  /-- Forbidden constants with the reason shown to the submitter. -/
   forbidden : Std.HashMap Name String := {}
-  /-- Forbidden name prefixes with the reason. -/
   forbiddenPrefixes : Array (Name × String) := #[]
+  /-- Types that may be type arguments (and the answer's parameter types). `Prod` and `Set` here
+  allow `A × B` and `Set A` over base types `A`, `B`. -/
+  baseTypes : Std.HashSet Name := {}
+  /-- Types at which comparisons are allowed. -/
+  scalarTypes : Std.HashSet Name := {}
+  comparisons : Std.HashSet Name := {}
+  /-- Operations whose function argument may be a `fun` (its index is not a variable). -/
+  binderOps : Std.HashSet Name := {}
+  /-- Set-builder constants allowed at the very top of the answer (empty: none). -/
+  setBuilders : Std.HashSet Name := {}
 
-structure State where
-  visited : Std.HashSet Name := {}
+structure St where
   findings : Array String := #[]
   used : Std.HashSet Name := {}
-  fresh : Nat := 0
 
-abbrev M := ReaderT (Config × Environment × Option ModuleIdx) (StateT State Id)
+abbrev M := ReaderT (Config × Option ModuleIdx) (StateRefT St MetaM)
 
-def addFinding (s : String) : M Unit :=
+def finding (s : String) : M Unit :=
   modify fun st => if st.findings.contains s then st else { st with findings := st.findings.push s }
 
-def freshFVar : M Expr := do
-  let st ← get
-  set { st with fresh := st.fresh + 1 }
-  return .fvar ⟨Name.mkNum `_answer_audit st.fresh⟩
-
-/-- Is `c` one of the submission's own constants? -/
-def isOwn (c : Name) : M Bool := do
-  let (_, env, own) ← read
-  match own, env.getModuleIdxFor? c with
-  | some i, some j => return i == j
-  | _, _ => return false
+def getCfg : M Config := return (← read).1
 
 def forbiddenReason (c : Name) : M (Option String) := do
-  let (cfg, _, _) ← read
+  let cfg ← getCfg
   if let some r := cfg.forbidden[c]? then return some r
   for (p, r) in cfg.forbiddenPrefixes do
     -- string prefix, so `Erdos` covers `Erdos142.r`
@@ -79,97 +80,117 @@ def forbiddenReason (c : Name) : M (Option String) := do
     return none
   | _ => return none
 
-/-- Variables are the fvars this audit introduced for the answer's (and its helpers') parameters. -/
+partial def isBaseType (t : Expr) : M Bool := do
+  let cfg ← getCfg
+  let t ← whnfR (← instantiateMVars t)
+  match t.getAppFn.consumeMData, t.getAppArgs with
+  | .const n _, #[] => return cfg.baseTypes.contains n
+  | .const ``Prod _, #[a, b] => return cfg.baseTypes.contains ``Prod && (← isBaseType a) && (← isBaseType b)
+  | .const n _, #[a] => return n == `Set && cfg.baseTypes.contains `Set && (← isBaseType a)
+  | _, _ => return false
+
+def isScalarType (t : Expr) : M Bool := do
+  match (← whnfR (← instantiateMVars t)).consumeMData with
+  | .const n _ => return (← getCfg).scalarTypes.contains n
+  | _ => return false
+
 def mentionsVar (vars : Std.HashSet FVarId) (e : Expr) : Bool :=
   (e.find? fun x => match x with | .fvar f => vars.contains f | _ => false).isSome
 
+/-- Unfold the submission's own definitions (not theorems), β- and ζ-reducing, until none is left. -/
+def unfoldOwn (e : Expr) : M Expr := do
+  let some own := (← read).2 | return e
+  let mut e := e
+  for _ in [0:200] do
+    let env ← getEnv
+    let isOwn (c : Name) : Bool := env.getModuleIdxFor? c == some own &&
+      (match env.find? c with | some (.defnInfo _) => true | _ => false)
+    unless (e.find? fun x => match x with | .const c _ => isOwn c | _ => false).isSome do
+      return ← zetaReduce (← Core.betaReduce e)
+    e := e.replace fun x => match x with
+      | .const c ls => if isOwn c then (env.find? c).map (·.instantiateValueLevelParams! ls) else none
+      | _ => none
+    e ← zetaReduce (← Core.betaReduce e)
+  finding "the answer's definitions nest too deeply to audit"
+  return e
+
 mutual
 
-partial def checkConst (c : Name) (app : Expr) (args : Array Expr) (vars : Std.HashSet FVarId) : M Unit := do
-  let (cfg, env, _) ← read
-  if let some r ← forbiddenReason c then
-    addFinding s!"`{c}` is not allowed: {r}"
-    return
-  if ← isOwn c then
-    auditOwn c
-    return
-  let some info := env.find? c
-    | addFinding s!"unknown constant `{c}`"; return
-  if info matches .thmInfo _ then return
-  modify fun st => { st with used := st.used.insert c }
-  if cfg.free.contains c then return
-  if let some tys := cfg.typed[c]? then
-    let ty := (args[0]?).bind fun a => a.constName?
-    if ty.any tys.contains then return
-    if mentionsVar vars app then
-      addFinding s!"`{c}` at type `{(ty.map toString).getD "?"}` may only be applied to constants, not to the answer's variables"
-    return
-  if cfg.closedOnly.contains c then
-    if mentionsVar vars app then
-      addFinding s!"`{c}` may only be used in a constant subterm (one that does not mention the answer's variables)"
-    return
-  if isInstanceCore env c then return
-  addFinding s!"`{c}` is not on the answer allowlist (checker/answer_allowlist.json)"
-
-/-- Walk an expression. `vars`: fvars standing for the answer's variables. `closed`: whether we are
-inside a closed-only application (lambdas there bind local indices, not variables). -/
-partial def walk (e : Expr) (vars : Std.HashSet FVarId) (closed : Bool) : M Unit := do
+/-- Walk a formula. `vars`: the answer's variables (fvars). -/
+partial def walk (e : Expr) (vars : Std.HashSet FVarId) : M Unit := do
   match e with
-  | .bvar _ | .fvar _ | .mvar _ | .sort _ | .lit _ => return
-  | .const c _ => checkConst c e #[] vars
-  | .mdata _ b => walk b vars closed
-  | .proj s _ b =>
-    let (cfg, _, _) ← read
-    unless cfg.free.contains s do
-      addFinding s!"projection out of `{s}` is not allowed in an answer"
-    walk b vars closed
-  | .lam _ ty body _ =>
-    walk ty vars closed
-    let x ← freshFVar
-    let vars' := if closed then vars else vars.insert x.fvarId!
-    walk (body.instantiate1 x) vars' closed
-  | .forallE _ ty body _ =>
-    walk ty vars closed
-    if body.hasLooseBVars then
-      addFinding "quantifiers (a dependent ∀ or a Π-type) are not allowed inside an answer"
-    let x ← freshFVar
-    walk (body.instantiate1 x) vars closed
-  | .letE _ ty v body _ =>
-    walk ty vars closed
-    walk v vars closed
-    let x ← freshFVar
-    walk (body.instantiate1 x) (vars.insert x.fvarId!) closed
-  | .app .. =>
-    let f := e.getAppFn
-    let args := e.getAppArgs
-    match f with
-    | .const c _ =>
-      checkConst c e args vars
-      let (cfg, _, _) ← read
-      let closedHere := closed || cfg.closedOnly.contains c ||
-        ((cfg.typed[c]?).isSome && !((args[0]?).bind (·.constName?)).any (fun t => (cfg.typed[c]?.getD #[]).contains t))
-      for a in args do walk a vars closedHere
-    | _ =>
-      walk f vars closed
-      for a in args do walk a vars closed
+  | .mdata _ b => walk b vars
+  | .fvar _ | .lit _ => return
+  | .lam .. => finding "`fun` is only allowed as the answer's own parameters, the body of a constant sum or product, or (where the problem allows it) a set-builder at the top"
+  | .forallE .. => finding "quantifiers and implications (∀, →) are not allowed in an answer"
+  | .letE .. => finding "`let` is not allowed in an answer"
+  | .proj .. => finding "structure projections are not allowed in an answer"
+  | .sort _ => finding "a type is not allowed where a value is expected"
+  | .bvar _ | .mvar _ => finding "internal: unexpected loose variable or metavariable"
+  | .const .. | .app .. => walkApp e vars
 
-/-- Audit a definition the submission added: its value is walked with its parameters as variables. -/
-partial def auditOwn (c : Name) : M Unit := do
-  if (← get).visited.contains c then return
-  modify fun st => { st with visited := st.visited.insert c }
-  let (_, env, _) ← read
-  match env.find? c with
-  | some (.thmInfo _) => return
-  | some (.defnInfo d) =>
-    if d.safety != .safe then
-      addFinding s!"`{c}` is not a safe definition"
-    walk d.value {} false
-  | some _ => addFinding s!"`{c}` must be a plain definition (`def`, `abbrev` or `instance`)"
-  | none => addFinding s!"unknown constant `{c}`"
+partial def walkApp (e : Expr) (vars : Std.HashSet FVarId) : M Unit := do
+  let cfg ← getCfg
+  let f := e.getAppFn.consumeMData
+  let args := e.getAppArgs
+  let .const c _ := f
+    | finding "only applications of allowlisted operations are allowed in an answer"; return
+  if let some r ← forbiddenReason c then
+    finding s!"`{c}` is not allowed: {r}"; return
+  if ((← getEnv).find? c).isNone then
+    finding s!"unknown constant `{c}`"; return
+  unless cfg.free.contains c || cfg.closedOnly.contains c || (cfg.typed[c]?).isSome do
+    finding s!"`{c}` is not on the answer allowlist (checker/answer_allowlist.json)"; return
+  modify fun st => { st with used := st.used.insert c }
+  -- the first type argument decides whether a typed operation is free
+  let firstType := (args[0]?).bind (·.consumeMData.constName?)
+  let tys := cfg.typed[c]?.getD #[]
+  let closedHere := cfg.closedOnly.contains c ||
+    ((cfg.typed[c]?).isSome && !(firstType.any fun t => tys.contains t))
+  if closedHere && mentionsVar vars e then
+    finding s!"`{c}` may only be used on constants, not on the answer's variables"
+  if cfg.comparisons.contains c then
+    match args[0]? with
+    | some t =>
+      unless ← isScalarType t do
+        finding s!"`{c}` may only compare numbers (ℕ, ℤ, ℚ, ℝ or the problem's scalar types)"
+    | none => pure ()
+  let mut fType ← inferType f
+  for a in args do
+    let fType' ← whnf fType
+    let .forallE _ bt body bi := fType'
+      | finding s!"internal: `{c}` is applied to too many arguments"; return
+    if ← isProp bt then
+      pure () -- a proof: carries no data
+    else
+      match (← whnf bt) with
+      | .sort u =>
+        if u.isZero then walk a vars -- a proposition
+        else unless ← isBaseType a do
+          finding s!"`{c}` may only be used at base types (ℕ, ℤ, ℚ, ℝ or the problem's extras), not at `{← ppExpr a}`"
+      | _ =>
+        if bi.isInstImplicit then
+          match ← synthInstance? bt with
+          | some s =>
+            unless ← isDefEq a s do
+              finding s!"`{c}` must use the standard instance, not `{← ppExpr a}`"
+          | none => finding s!"`{c}`: no standard instance for `{← ppExpr bt}`"
+        else
+          match a.consumeMData with
+          | .lam n ty b _ =>
+            if cfg.binderOps.contains c then
+              unless ← isBaseType ty do
+                finding s!"the index of `{c}` must range over a base type"
+              withLocalDeclD n ty fun x => walk (b.instantiate1 x) vars
+            else walk a vars
+          | _ => walk a vars
+    fType := body.instantiate1 a
+  if (← whnfR fType).isForall then
+    finding s!"`{c}` must be fully applied (no partial application)"
 
 end
 
-def parseConfig (j : Json) : Except String Config := do
+def parseConfig (j : Json) (extraBase extraScalar setBuilders : Array Name) : Except String Config := do
   let names (k : String) : Except String (Array Name) := do
     let a ← (j.getObjValD k).getArr?
     a.mapM fun x => do return (← x.getStr?).toName
@@ -186,15 +207,46 @@ def parseConfig (j : Json) : Except String Config := do
     forbidden := forbidden.insert k.toName (← v.getStr?)
   let fp ← (j.getObjValD "forbidden_prefixes").getObj?
   let prefixes ← fp.toArray.mapM fun ⟨k, v⟩ => do return (k.toName, ← v.getStr?)
+  let base ← names "base_types"
+  let scalar ← names "scalar_types"
+  let comparisons ← names "comparisons"
+  let binderOps ← names "binder_ops"
   return { free := Std.HashSet.ofArray free, closedOnly := Std.HashSet.ofArray closed, typed,
-           forbidden, forbiddenPrefixes := prefixes }
+           forbidden, forbiddenPrefixes := prefixes,
+           baseTypes := Std.HashSet.ofArray (base ++ extraBase),
+           scalarTypes := Std.HashSet.ofArray (scalar ++ extraScalar),
+           comparisons := Std.HashSet.ofArray comparisons,
+           binderOps := Std.HashSet.ofArray binderOps,
+           setBuilders := Std.HashSet.ofArray setBuilders }
+
+/-- Audit the answer's value: its parameters are the variables. -/
+def auditValue (ans : ConstantInfo) : M Unit := do
+  let cfg ← getCfg
+  let v ← unfoldOwn ans.value!
+  forallTelescope ans.type fun xs _ => do
+    for x in xs do
+      unless ← isBaseType (← inferType x) do
+        finding s!"the answer's parameters must have base types, not `{← ppExpr (← inferType x)}`"
+    let body ← zetaReduce (← Core.betaReduce (mkAppN v xs))
+    let vars := Std.HashSet.ofList (xs.toList.map (·.fvarId!))
+    -- a set-builder at the very top, where the problem allows it
+    let b := body.consumeMData
+    if let .const c _ := b.getAppFn.consumeMData then
+      if cfg.setBuilders.contains c && b.getAppArgs.size == 2 then
+        if let .lam n ty inner _ := b.getAppArgs[1]!.consumeMData then
+          unless ← isBaseType ty do finding "the set-builder's variable must have a base type"
+          modify fun st => { st with used := st.used.insert c }
+          withLocalDeclD n ty fun p => walk (inner.instantiate1 p) (vars.insert p.fvarId!)
+          return
+    walk body vars
 
 /-- Audit `answerName` for the target definition `targetName` (`def Target (answer : T) : Prop`). -/
-def run (targetName answerName : Name) (configJson : String) : CoreM Unit := do
+def run (targetName answerName : Name) (configJson : String)
+    (extraBase extraScalar setBuilders : List Name) : MetaM Unit := do
   let env ← getEnv
   let mut findings : Array String := #[]
   let mut used : Array Name := #[]
-  match Json.parse configJson >>= parseConfig with
+  match Json.parse configJson >>= (parseConfig · extraBase.toArray extraScalar.toArray setBuilders.toArray) with
   | .error e => findings := findings.push s!"internal: bad allowlist: {e}"
   | .ok cfg =>
     let own := env.getModuleIdx? `Answer
@@ -212,11 +264,12 @@ def run (targetName answerName : Name) (configJson : String) : CoreM Unit := do
       if expected != some ans.type then
         findings := findings.push s!"`{answerName}` must have exactly the type the target expects: {expected.map toString |>.getD "?"}"
       match ans with
-      | .defnInfo _ => pure ()
+      | .defnInfo d =>
+        if d.safety != .safe then findings := findings.push s!"`{answerName}` is not a safe definition"
+        let ((), st) ← ((auditValue ans).run (cfg, own)).run {}
+        findings := findings ++ st.findings
+        used := st.used.toArray.qsort (·.toString < ·.toString)
       | _ => findings := findings.push s!"`{answerName}` must be a `def` (or `noncomputable def`)"
-      let ((), st) := ((auditOwn answerName).run (cfg, env, own)).run {}
-      findings := findings ++ st.findings
-      used := st.used.toArray.qsort (·.toString < ·.toString)
   let out := Json.mkObj [
     ("ok", Json.bool findings.isEmpty),
     ("findings", Json.arr (findings.map Json.str)),

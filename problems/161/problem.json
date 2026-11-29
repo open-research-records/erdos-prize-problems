@@ -29,18 +29,21 @@
     "type": "ℕ → Set (ℝ × ℝ)",
     "describes": "for each t ≥ 1, the set of pairs (α, β) in [0, 1/2)² whose thresholds have the same order, described by explicit comparisons",
     "extra_free": [
-      "Set",
-      "setOf",
-      "Set.ofPred",
-      "Prod",
       "Prod.fst",
       "Prod.snd",
       "Membership.mem",
       "Set.Ico",
       "Set.Icc",
       "Set.Ioo",
-      "Set.Ioc",
-      "Set.univ"
+      "Set.Ioc"
+    ],
+    "extra_base_types": [
+      "Prod",
+      "Set"
+    ],
+    "set_builders": [
+      "setOf",
+      "Set.ofPred"
     ]
   },
   "targets": [

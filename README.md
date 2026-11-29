@@ -122,20 +122,26 @@ For the targets marked "with an explicit `answer`", the submission has two files
 that defines `answer` (of the type shown), and the proof file, which proves `Target answer`. A
 proof is verified only if comparator accepts it **and** the answer passes the **answer audit**
 ([`checker/answercheck/AnswerAudit.lean`](checker/answercheck/AnswerAudit.lean), with the list in
-[`checker/answer_allowlist.json`](checker/answer_allowlist.json)). The audit elaborates the answer
-and collects every constant in its value, unfolding only the definitions the answer file itself
-adds (those are audited the same way). Every constant must be:
+[`checker/answer_allowlist.json`](checker/answer_allowlist.json)). It is a grammar check on the
+elaborated answer. The answer file's own definitions are unfolded and `let`s and β-redexes are
+reduced away. What is left must be a formula in the answer's parameters:
 
-- on the allowlist: numerals and casts; `+`, `−`, `×`, `/`, powers (also real powers), `Real.log`,
-  `Real.exp`, `Real.sqrt`, `Real.pi`, `|·|`, `max`, `min`; comparisons, `∧`, `∨`, `¬` and
-  if-then-else on them (a problem may add a few, e.g. ordinal arithmetic for #592, sets of pairs
-  for #161);
-- or on the constants-only list, used only where it does not involve the answer's variables:
-  `Finset.sum`/`Finset.prod` over `range`/`Icc`/`Ico`, `Nat.factorial`, `Nat.choose`, floor and ceiling,
-  `%`, `sin`, `cos`, `Γ`, … (so `∑ i ∈ range 10, 1 / i !` is fine, `∑ i ∈ range N, …` is not:
-  sums, rounding and remainders over the variables would let a brute-force computation of the
-  quantity pass as a formula);
-- or a theorem (proofs carry no data) or a library instance.
+- variables, numerals, and allowlisted operations: casts; `+`, `−`, `×`, `/`, powers (also real
+  powers), `Real.log`, `Real.exp`, `Real.sqrt`, `Real.pi`, `|·|`, `max`, `min`; comparisons, `∧`,
+  `∨`, `¬` and if-then-else on them. A problem may add a few, e.g. ordinal arithmetic for #592,
+  or a set-builder over pairs for #161;
+- every operation **fully applied**, at **base types** (ℕ, ℤ, ℚ, ℝ and the problem's extras), with
+  the **standard instances** (the ones Lean infers), and comparisons only between numbers;
+- operations on the constants-only list only where they do not involve the answer's parameters:
+  `Finset.sum`/`Finset.prod` over `range`/`Icc`/`Ico`, `Nat.factorial`, `Nat.choose`, floor and
+  ceiling, ℕ subtraction and division, `%`, `sin`, `cos`, `Γ`, …. So `∑ i ∈ range 10, 1 / i !` is
+  fine and `∑ i ∈ range N, …` is not: sums, rounding and remainders over the parameters would let a
+  brute-force computation of the quantity pass as a formula;
+- no `fun` except the answer's own parameters, the body of such a constant sum, and (for #161) the
+  set-builder at the top. So there are no quantifiers (not even disguised as `P = fun _ => True`),
+  no `let`, and no function-valued terms such as iterates.
+
+The answer file may not declare instances, attributes or new types.
 
 Everything else is refused, in particular the problem's own definitions (`r`, `Y`, `f`, `ex`, …),
 `Classical.choose` and `Classical.epsilon`, `sSup`/`sInf`/`iSup`, `Nat.find`, limits and infinite
@@ -144,6 +150,10 @@ sums, cardinalities, `Finset.filter`, recursion and pattern matching, `∃` and 
 sandbox as the build. An answer that needs a constant the list lacks (a special function, say):
 open an issue and we will consider adding it; until then such a problem is judged by a maintainer,
 not by the check.
+
+The first version of the audit checked constants one at a time, and a red-team review broke it
+with aliases, `let`, `P = fun _ => True` quantifiers, a function-power iterate and the instance
+`Prop.linearOrder`. Those six answers are now tests (`tests/lean/attacks/`), and each must be refused.
 
 What the audit cannot do: it decides whether an answer is *explicit*, not whether it is the answer
 Erdős would have wanted (the proof decides whether it is *right*). A formula that is explicit but

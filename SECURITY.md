@@ -116,10 +116,12 @@ Records are not written by CI: a maintainer merges verified proofs.
 - **The lint is a filter, not a parser.** It is deliberately conservative and is not relied on for
   soundness: every check it makes is repeated by comparator (axioms, statement) or contained by the
   sandbox (code execution).
-- **The answer audit is an allowlist, not a proof of explicitness.** It refuses everything not on
-  the list, so its risk is a list entry that can encode a computation (we keep sums, rounding and
-  remainders to constant subterms for that reason). A Mathlib instance is accepted without being
-  unfolded; the operations that use it must themselves be on the list.
+- **The answer audit is a grammar over a list, not a proof of explicitness.** It refuses
+  everything outside the grammar. Its risk is a list entry that can encode a computation: sums,
+  rounding and remainders are kept to constant subterms for that reason, and binders, partial
+  application, function-typed values and non-standard instances are refused. Instances are
+  compared with the ones Lean synthesises in an environment where the answer file could not add
+  any. The attacks that broke the first version are kept as tests.
 - **Statement faithfulness is not a security property.** A Lean statement that says less than the
   problem can be proved without settling the problem. That is what human review of statements and
   issue reports are for.

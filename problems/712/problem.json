@@ -29,8 +29,10 @@
     "type": "ℕ × ℕ × ℝ",
     "describes": "(k, r, π): one pair k > r > 2 and the explicit limit π of ex_r(n, K_k^r)/C(n, r)",
     "extra_free": [
-      "Prod",
       "Prod.mk"
+    ],
+    "extra_base_types": [
+      "Prod"
     ]
   },
   "targets": [

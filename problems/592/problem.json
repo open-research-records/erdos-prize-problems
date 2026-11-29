@@ -29,7 +29,6 @@
     "type": "Ordinal.{0} → Ordinal.{0} → Ordinal.{0} → Prop",
     "describes": "a quantifier-free criterion on a ≥ b ≥ c, built from ordinal arithmetic, that decides the relation for γ = ω^a + ω^b + ω^c",
     "extra_free": [
-      "Ordinal",
       "Ordinal.omega0",
       "Ordinal.log",
       "Order.succ",
@@ -37,6 +36,12 @@
       "Order.IsSuccPrelimit"
     ],
     "extra_typed_types": [
+      "Ordinal"
+    ],
+    "extra_base_types": [
+      "Ordinal"
+    ],
+    "extra_scalar_types": [
       "Ordinal"
     ]
   },

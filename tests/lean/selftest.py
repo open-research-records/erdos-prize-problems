@@ -107,6 +107,17 @@ def main() -> int:
                 lp = a.logs / f"{name}.{stage}.log"
                 if lp.exists():
                     print(f"     --- {stage} log tail ---\n" + "\n".join(lp.read_text(errors='replace').splitlines()[-25:]))
+    attacks = json.loads((HERE / "attacks" / "attacks.json").read_text())["cases"]
+    for name, problem in attacks.items():
+        if a.cases and name not in a.cases:
+            continue
+        file = HERE / "attacks" / name
+        lres = lint_mod.lint_answer(file.read_text(), load(ROOT / "problems" / problem))
+        aud = answer_mod.audit(ROOT / "problems" / problem, file, a.logs / f"attack-{name}.log", 1200, not a.no_sandbox)
+        ok = not aud["ok"]
+        failures += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} attack {name} ({problem}): audit {'refused' if ok else 'ACCEPTED'}; "
+              f"lint {'ok' if lres['ok'] else lres['findings']}; {aud['findings'][:2]}", flush=True)
     print(f"{failures} failure(s)")
     return 1 if failures else 0
 

@@ -129,3 +129,25 @@ def test_every_answer_problem_is_consistent():
         else:
             assert "answer" not in p, p["number"]
     json.loads((PROBLEMS.parent / "checker" / "answer_allowlist.json").read_text())
+
+
+def test_lint_answer_file_may_not_declare_instances_or_types():
+    for bad in ("instance : Inhabited ℝ := ⟨0⟩\n", "attribute [simp] Nat.add_comm\n",
+                "@[reducible] def g : ℕ := 1\n", "structure S where\n  x : ℕ\n", "abbrev g : ℕ := 1\n"):
+        assert not lint_answer(ANSWER + bad, T1)["ok"], bad
+
+
+def test_run_source_passes_problem_extras():
+    src = run_source(load(PROBLEMS / "161"))
+    assert "[`Prod, `Set] [] [`setOf, `Set.ofPred]" in src
+    cfg = config(load(PROBLEMS / "592"))
+    assert "Ordinal" in cfg["typed"]["HAdd.hAdd"] and "Eq" in cfg["comparisons"]
+
+
+def test_attack_registry_points_at_answer_problems():
+    reg = json.loads((PROBLEMS.parent / "tests" / "lean" / "attacks" / "attacks.json").read_text())["cases"]
+    assert len(reg) >= 6
+    for name, n in reg.items():
+        assert (PROBLEMS.parent / "tests" / "lean" / "attacks" / name).is_file()
+        assert "answer" in load(PROBLEMS / n)
+        assert lint_answer((PROBLEMS.parent / "tests" / "lean" / "attacks" / name).read_text(), load(PROBLEMS / n))["ok"]
