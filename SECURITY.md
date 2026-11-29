@@ -35,14 +35,14 @@ fresh runner that does not believe the first one.
    spaces) and Cyrillic, Armenian, Cherokee and fullwidth letters are refused, and the code is checked
    again after Unicode NFKC folding so a look-alike of a banned word is refused too. When in doubt
    the lint refuses.
-3. **Compile, sandboxed and untrusted** (job `compile`). `permissions: {}` and no secrets.
+3. **Compile, sandboxed and untrusted** (job `compile`). Only `contents: read` and no secrets.
    `lake build Solution` runs in a bubblewrap sandbox (`checker/sandbox.sh`): new user, network,
    pid, ipc and uts namespaces (so no network at all and no view of the runner's processes), an
    empty environment, a file system made of `/usr`, the toolchain and the project read-only plus the
    project's `.lake` and a private `/tmp` writable, and a 20-minute limit. The runner's home
    directory, its credentials and the runner's own files are not mounted. Only the log leaves the
    job. Its success is not trusted by anything: it exists to give the submitter Lean's messages.
-4. **Verify, trusted, on a fresh runner** (job `verify`, `permissions: {}`). The verdict comes from
+4. **Verify, trusted, on a fresh runner** (job `verify`, `contents: read` only). The verdict comes from
    [comparator](https://github.com/leanprover/comparator), Lean FRO's judge for untrusted proofs,
    built from a pinned commit. The checker writes a trusted `Challenge.lean` from
    `problems/<n>/problem.json` (`theorem solution : type_of% @Erdos20.erdos_20 := sorry`).
@@ -59,8 +59,11 @@ fresh runner that does not believe the first one.
    that), not something defeq-close or stronger-looking.
 5. **Least privilege.** The workflow default is `permissions: {}`. `submission-shape` gets
    `contents: read` and `pull-requests: read` (to list files and read the blob); `lint`,
-   `compile` and `verify` get nothing; only `comment`, which runs no repository code, gets
-   `pull-requests: write`. Checkouts do not persist credentials. No secrets exist.
+   `compile` and `verify` get `contents: read` only, to check out the default branch (needed while
+   the repository is private). Checkouts do not persist credentials, no step passes the token to a
+   command, and the sandbox has no network and no view of the runner's processes or files, so
+   submitted code cannot reach it. Only `comment`, which runs no repository code, gets
+   `pull-requests: write`. No secrets exist.
 6. **No PR text in shells, untrusted logs bounded.** The PR author, body and file names reach
    scripts only through environment variables or JSON. Lean's messages about the submission are
    untrusted: the comment shows at most a 3,000-character tail with backticks and control
