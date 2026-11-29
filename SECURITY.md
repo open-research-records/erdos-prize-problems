@@ -89,10 +89,13 @@ Records are not written by CI: a maintainer merges verified proofs.
   permissions and no secrets; the cache service would be reachable, so cache poisoning is the
   worst case. Re-running warm-cache from a clean key (bump `checker/tools.json`) recovers.
 - **Inside the verify sandbox,** the submission's build runs beside the trusted comparator process
-  (same user, same sandbox). landrun's Landlock domain stops it from writing outside `.lake` and,
-  on kernels with Landlock ABI 6 or later, from signalling or connecting to processes outside its
-  domain; Yama's ptrace restriction stops it from tracing its parent. If landrun runs in
-  best-effort mode without Landlock (older kernels), only the bubblewrap layer and Yama remain.
+  (same user, same sandbox). landrun's Landlock domain stops it from writing outside `.lake`,
+  from signalling processes outside its domain and from using abstract UNIX sockets (Landlock ABI
+  6), and Landlock and Yama stop it from tracing its parent. GitHub's ubuntu-24.04 runners had
+  Landlock ABI 8 on 2026-11-29, so landrun reports that pathname UNIX socket and UDP restrictions
+  (ABI 9 and 10) are not enforced; the bubblewrap layer covers both (an empty network namespace,
+  and no host sockets in the mounted file system). If a runner kernel lacked Landlock, landrun's
+  best-effort mode would leave only the bubblewrap layer and Yama.
 - **The exporter reads the submission's `.olean`.** A crafted `.olean` that exploits lean4export
   could make it print a fake export. comparator still requires the fake export's statement,
   statement dependencies and axioms to match the trusted challenge exactly and re-checks every
