@@ -49,5 +49,5 @@
     }
   ],
   "accepts_negation": false,
-  "note": "The $500 is for the value. Turán's conjecture (5/9) is the expected answer; another explicit value is accepted through 'value'. A bare disproof of 5/9 is not accepted: it does not give the value."
+  "note": "The $500 is for the value. Turán's conjecture (5/9) is the expected answer; another explicit value is accepted through 'value'. A bare disproof of 5/9 is not accepted: it does not give the value. This is the case (k, r) = (4, 3) of Erdős Problem 712, which accepts it too: a result here is one result and one prize, and erdosproblems.com decides which number it is paid under."
 }

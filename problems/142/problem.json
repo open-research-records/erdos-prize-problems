@@ -40,5 +40,5 @@
     }
   ],
   "accepts_negation": false,
-  "note": "The $10,000 is for an asymptotic formula for r_k(N). Submit the formula as answer (an explicit formula in k and N, uniform in k ≥ 3; if-then-else on k is allowed) and a proof of Erdos142.Target answer."
+  "note": "The $10,000 is for an asymptotic formula for r_k(N). Submit the formula as answer (an explicit formula in k and N, uniform in k ≥ 3; if-then-else on k is allowed) and a proof of Erdos142.Target answer. A formula for a single k (even k = 3) is not this target and does not claim the $10,000 here; whether it earns anything is for erdosproblems.com to say."
 }

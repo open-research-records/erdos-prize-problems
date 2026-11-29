@@ -17,7 +17,7 @@
     "source": "this repository",
     "file": "statements/1191.lean",
     "module": "statements.«1191»",
-    "reason": "Upstream states the two yes/no questions but not the optimal-f question the prize is most plausibly for. Here the optimal f is the answer, which must pass the answer audit.",
+    "reason": "Upstream states the two yes/no questions but not the optimal-f question the prize is most plausibly for. Here the optimal f is the answer, which must pass the answer audit and be regularly varying (the liminf conditions alone are met by spike and step functions).",
     "corrects": {
       "source": "google-deepmind/formal-conjectures",
       "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
@@ -27,7 +27,7 @@
   "answer": {
     "target": "Erdos1191.Target",
     "type": "ℕ → ℝ",
-    "describes": "the optimal f: every infinite Sidon set has liminf |A ∩ [1,x]|/f(x) < ∞ and some has it > 0"
+    "describes": "the optimal f, regularly varying: every infinite Sidon set has liminf |A ∩ [1,x]|/f(x) < ∞ and some has it > 0"
   },
   "targets": [
     {
@@ -40,5 +40,5 @@
     }
   ],
   "accepts_negation": false,
-  "note": "Erdős offered $1,000 'for clearing up the problems'; erdosproblems.com suggests he meant finding the optimal f. This target is that reading. If the optimum is not attained by a single explicit f, this target has no solution; open an issue if you think the prize is for something else."
+  "note": "Erdős offered $1,000 'for clearing up the problems'; erdosproblems.com suggests he meant finding the optimal f. This target is that reading, with f required to be regularly varying: the liminf conditions alone are met by spike or step functions built from known Sidon-set constructions, which would settle nothing (see statements/1191.lean). If the optimum is not attained by a single explicit regularly varying f, this target has no solution; open an issue if you think the prize is for something else."
 }

@@ -42,7 +42,8 @@ theorem it corrects and why, and builds on the upstream definitions unchanged. T
   592, 687, 710, 712, 1191).
 - **The wrong question.** #712's prize is for one fixed pair k > r > 2, not all; #77 mixes the
   value ($250) with existence ($100); #592's open case is narrower than the main theorem; #1191's
-  prize is for the optimal function, which upstream does not state.
+  prize is for the optimal function, which upstream does not state (we require it to be
+  regularly varying, since spike or step functions meet the liminf conditions for free).
 - **No upstream file.** #132 and #708 (following open formal-conjectures pull requests).
 
 If a target does not say what Erdős asked, please open an issue: we fix the statement (here, if
@@ -137,6 +138,10 @@ reduced away. What is left must be a formula in the answer's parameters:
   ceiling, ℕ subtraction and division, `%`, `sin`, `cos`, `Γ`, …. So `∑ i ∈ range 10, 1 / i !` is
   fine and `∑ i ∈ range N, …` is not: sums, rounding and remainders over the parameters would let a
   brute-force computation of the quantity pass as a formula;
+- a power whose exponent involves the parameters only over a base that is `≥ 0` by construction
+  (a positive numeral, `π`, `exp`, `sqrt`, `|·|`, a cast from ℕ, `log` of a cast from ℕ, and sums,
+  products and quotients of these). `(-1) ^ t` is `cos (π t)` for real `t`, and `(-1) ^ n` is the
+  parity of `n`; write `b ^ t` as `Real.exp (t * Real.log b)`;
 - no `fun` except the answer's own parameters, the body of such a constant sum, and (for #161) the
   set-builder at the top. So there are no quantifiers (not even disguised as `P = fun _ => True`),
   no `let`, and no function-valued terms such as iterates.
@@ -155,9 +160,19 @@ The first version of the audit checked constants one at a time, and a red-team r
 with aliases, `let`, `P = fun _ => True` quantifiers, a function-power iterate and the instance
 `Prop.linearOrder`. Those six answers are now tests (`tests/lean/attacks/`), and each must be refused.
 
+A second review found that real powers of a negative base put `cos` and parity back on the
+parameters (and with them spikes on a sparse set); the power rule above closes that, and those
+answers are tests too.
+
 What the audit cannot do: it decides whether an answer is *explicit*, not whether it is the answer
 Erdős would have wanted (the proof decides whether it is *right*). A formula that is explicit but
-unilluminating would pass; we think that is the honest line for a machine check.
+unilluminating would pass; we think that is the honest line for a machine check. The other way
+round: if the true answer involves a constant with no closed form in the list (a limit, say), a
+correct solution has no answer the audit accepts. Open an issue; such a case is for a maintainer.
+
+**#142.** The target is one formula for every k ≥ 3. A formula for a single k, even k = 3, does
+not claim the $10,000 through this repository; whether it earns anything is for erdosproblems.com
+to say.
 
 ## Not listed
 

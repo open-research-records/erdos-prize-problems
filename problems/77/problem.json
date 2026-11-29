@@ -57,5 +57,5 @@
     }
   ],
   "accepts_negation": true,
-  "note": "$250 for the value, $100 for proving the limit exists; Erdős's larger prize for proving it does not exist was, in his words, a joke."
+  "note": "$250 for the value, $100 for proving the limit exists. erdosproblems.com also records $1,000 (raised to $10,000 in [Er88]) for proving the limit does not exist, a prize Erdős himself called a joke; 'no_limit' is that statement."
 }

@@ -46,5 +46,5 @@
     }
   ],
   "accepts_negation": false,
-  "note": "The $500 is for determining the limit for any one fixed k > r > 2. (k, r) = (4, 3) is Turán's problem, Erdős Problem 500."
+  "note": "The $500 is for determining the limit for any one fixed k > r > 2 ($1,000 for clearing up all of them). (k, r) = (4, 3) is Turán's problem, also Erdős Problem 500, and is accepted in both places; a (4, 3) result is one result and one prize (Erdős listed it under both numbers), and erdosproblems.com decides which number it is paid under."
 }
