@@ -12,9 +12,9 @@ from checker.readme import main as readme_main
 LAUNCH = {19, 20, 28, 30, 39, 41, 50, 52, 64, 66, 78, 86, 89, 101, 104, 107, 114, 120, 128, 159, 241, 564,
           588, 595, 647, 661, 713, 1029, 1052, 1135, 7, 18, 99, 470, 552}
 # Added 2026-11-30: statements fixed here instead of delisted (problems/<n>/problem.json says how).
-FIXED = {142, 687, 40, 161, 712, 592, 77, 500, 165, 32, 711, 710, 1191, 132, 708}
+FIXED = {142, 687, 40, 161, 712, 592, 77, 500, 165, 32, 711, 710, 1191, 132, 708, 604}
 # Deliberately not listed (README "Not listed").
-NOT_LISTED = {3, 138, 604, 593, 671, 601, 474, 634}
+NOT_LISTED = {3, 138, 593, 671, 601, 474, 634}
 
 
 def test_launch_set():
@@ -36,6 +36,7 @@ def test_problem_file(p):
     n = p["number"]
     assert p["url"] == f"https://www.erdosproblems.com/{n}"
     assert p["prize"]["usd"] > 0 and p["prize"]["paid_by_this_repository"] is False
+    assert p["prize"].get("unclear", False) in (True, False)
     assert p["status"]["commit"] == "3d9fd1caec27bb400ff4a92a513a29965bd99695"
     st = p["statement"]
     src = (REPO_ROOT / st["file"]).read_text()
@@ -87,7 +88,11 @@ def test_review_choices():
     assert by[40]["targets"][0]["upstream"] == "Erdos40.erdos_40.variants.weaker" and by[40]["accepts_negation"]
     assert by[500]["targets"][0]["upstream"] == "Erdos500.erdos_500.variants.turan_conjecture"
     assert by[165]["targets"][0]["upstream"] == "Erdos165.erdos_165.variants.conjecture"
-    assert not any(t["negated"] for t in by[165]["targets"])  # a bare disproof gives no formula
+    # a disproof of the conjectured value is accepted, labelled as claiming no prize (owner ruling 2026-11-30)
+    for n in (500, 165):
+        neg = [t for t in by[n]["targets"] if t["negated"]]
+        assert len(neg) == 1 and "no prize claimed" in neg[0]["label"] and by[n]["accepts_negation"]
+    assert by[604]["prize"]["unclear"] and by[604]["targets"][0]["upstream"] == "Erdos604.erdos_604.variants.sqrt_log"
     assert by[32]["targets"][0]["upstream"] == "Erdos32.erdos_32.variants.log_bound" and by[32]["accepts_negation"]
     assert by[711]["targets"][0]["upstream"] == "Erdos711.erdos_711.parts.i"
     assert any(t["upstream"] == "Erdos161.erdos_161.parts.ii" for t in by[161]["targets"])

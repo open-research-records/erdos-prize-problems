@@ -1,0 +1,43 @@
+{
+  "number": 604,
+  "url": "https://www.erdosproblems.com/604",
+  "prize": {
+    "usd": 500,
+    "unclear": true,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "unclear: erdosproblems.com says it is not clear which form of the question the $500 is for"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/604.lean",
+    "module": "FormalConjectures.ErdosProblems.«604»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos604.erdos_604.variants.sqrt_log",
+      "negated": false,
+      "type": "type_of% @Erdos604.erdos_604.variants.sqrt_log",
+      "note": "Some point has ≫ n/√(log n) distinct distances to the others (the integer grid shows this would be best possible)."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos604.erdos_604.variants.sqrt_log",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos604.erdos_604.variants.sqrt_log)",
+      "note": "The pinned distance count is not ≫ n/√(log n)."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "erdosproblems.com shows $500 but says it is unclear which form of the question it is for. The weak form, n^(1-o(1)) (formal-conjectures' main theorem erdos_604), is solved with a formal proof; the strong form, n/√(log n) (the upstream variant sqrt_log, listed here with its negation), is open. The prize is shown as unclear: a proof here does not claim it; erdosproblems.com decides."
+}

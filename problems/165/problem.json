@@ -46,8 +46,17 @@
       "uses_answer": true,
       "type": "Erdos165.Target answer",
       "note": "Any explicit asymptotic formula for R(3, k)."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos165.erdos_165.variants.conjecture",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos165.erdos_165.variants.conjecture)",
+      "label": "rules the conjectured value out; no prize claimed",
+      "note": "The conjectured formula R(3,k) ~ k²/(2 log k) is false. This rules the conjectured value out but does not find the value: no prize is claimed for it."
     }
   ],
-  "accepts_negation": false,
-  "note": "The $250 is for an asymptotic formula. A disproof of the conjectured k²/(2 log k) alone is not accepted: it does not give a formula."
+  "accepts_negation": true,
+  "note": "The $250 is for an asymptotic formula. A disproof of the conjectured k²/(2 log k) is accepted as a result (disproof (rules the conjectured value out; no prize claimed)); the prize stays on finding the formula."
 }
