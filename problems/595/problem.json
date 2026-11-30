@@ -28,5 +28,5 @@
     }
   ],
   "accepts_negation": false,
-  "note": "Status 'not disprovable': the negation is consistent with ZFC, so no disproof can exist and only a proof is accepted."
+  "note": "erdosproblems.com marks it 'not disprovable': Shelah (1989, Sh:289, Lemma 5.1) showed by forcing that such a graph can consistently exist, so ZFC cannot refute it and only a proof is accepted. Whether ZFC proves it is open (Komjáth 2025, Problem 53)."
 }
