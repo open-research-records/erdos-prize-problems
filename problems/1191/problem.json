@@ -1,0 +1,76 @@
+{
+  "number": 1191,
+  "url": "https://www.erdosproblems.com/1191",
+  "prize": {
+    "usd": 1000,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "'clearing up the problems'; the page suggests the optimal f"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/1191.lean",
+    "module": "statements.«1191»",
+    "reason": "Upstream states the two yes/no questions but not the optimal-f question the prize is most plausibly for. Here the optimal f is the answer, which must pass the answer audit and be regularly varying (the liminf conditions alone are met by spike and step functions).",
+    "corrects": {
+      "source": "google-deepmind/formal-conjectures",
+      "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+      "file": "upstream/FormalConjectures/ErdosProblems/1191.lean"
+    }
+  },
+  "answer": {
+    "target": "Erdos1191.Target",
+    "type": "ℕ → ℝ",
+    "describes": "the optimal f, regularly varying: every infinite Sidon set has liminf |A ∩ [1,x]|/f(x) < ∞ and some has it > 0"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos1191.Target",
+      "negated": false,
+      "uses_answer": true,
+      "type": "Erdos1191.Target answer"
+    },
+    {
+      "theorem": "part_i",
+      "kind": "proof",
+      "upstream": "Erdos1191.erdos_1191.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos1191.erdos_1191.parts.i",
+      "note": "Part (i): every infinite Sidon set has liminf |A∩[1,x]|·(log x)^(1/2)/x^(1/2) = 0."
+    },
+    {
+      "theorem": "part_i_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos1191.erdos_1191.parts.i",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos1191.erdos_1191.parts.i)",
+      "note": "Part (i) fails: some infinite Sidon set has that liminf > 0."
+    },
+    {
+      "theorem": "part_ii",
+      "kind": "proof",
+      "upstream": "Erdos1191.erdos_1191.parts.ii",
+      "negated": false,
+      "type": "type_of% @Erdos1191.erdos_1191.parts.ii",
+      "note": "Part (ii): some infinite Sidon set has liminf |A∩[1,x]|·(log x)^c/x^(1/2) > 0 for some c > 0."
+    },
+    {
+      "theorem": "part_ii_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos1191.erdos_1191.parts.ii",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos1191.erdos_1191.parts.ii)",
+      "note": "Part (ii) fails for every infinite Sidon set and every c > 0."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "Erdős offered $1,000 'for clearing up the problems'; erdosproblems.com suggests he meant finding the optimal f. 'solution' is that reading, with f required to be regularly varying (the liminf conditions alone are met by spike or step functions built from known Sidon-set constructions; see statements/1191.lean). The page's two yes/no questions (upstream parts (i) and (ii)) and their negations are accepted too; whether one of them alone earns the prize is for erdosproblems.com to say."
+}

@@ -1,0 +1,44 @@
+{
+  "number": 711,
+  "url": "https://www.erdosproblems.com/711",
+  "prize": {
+    "usd": 39,
+    "original": "₹1000 for part (i)",
+    "site_shows_usd": 78,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "part (i); Erdős offered 1000 rupees for each part, and part (ii) is solved"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/711.lean",
+    "module": "FormalConjectures.ErdosProblems.«711»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos711.erdos_711.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos711.erdos_711.parts.i",
+      "note": "Part (i): max_m f(n, m) ≤ n^(1+o(1))."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos711.erdos_711.parts.i",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos711.erdos_711.parts.i)",
+      "note": "Part (i) is false."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "Erdős offered 1000 rupees for each of the two parts (erdosproblems.com after a forum correction, Woett, Jul 2026); the site shows $78 for both. Part (ii) was proved by van Doorn (2026), so the open part (i) is shown here as its half, about $39. To show the site's figure instead, set prize.usd to prize.site_shows_usd (owner ruling pending)."
+}

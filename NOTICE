@@ -4,13 +4,17 @@ Authors, licensed under the Apache License, Version 2.0 (upstream/LICENSE).
 
 Source commit: 7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc (2026-11-28).
 
-Vendored: the 35 problem files FormalConjectures/ErdosProblems/<n>.lean listed in problems/, and the
-files they transitively import from formal-conjectures (FormalConjectures/Wikipedia/
-CollatzConjecture.lean, FormalConjecturesUtil and FormalConjecturesForMathlib), under upstream/ at
-their original paths. The files are unchanged, licence headers included. lake-manifest.json is
+Vendored: the problem files FormalConjectures/ErdosProblems/<n>.lean that problems/ and statements/
+use, and the files they transitively import from formal-conjectures (FormalConjectures/Wikipedia/
+CollatzConjecture.lean, FormalConjectures/GreensOpenProblems/46.lean, FormalConjecturesUtil and
+FormalConjecturesForMathlib), under upstream/ at their original paths. The files are unchanged, licence headers included. lake-manifest.json is
 formal-conjectures' manifest at the same commit with the package name changed.
 
 The problem facts in problems/*/problem.json (numbers, prize amounts, status) come from
 erdosproblems.com and teorth/erdosproblems (data/problems.yaml at commit
 3d9fd1caec27bb400ff4a92a513a29965bd99695, Apache-2.0); no statement text from erdosproblems.com is
 reproduced here.
+
+statements/<n>.lean are this repository's own statements (Apache-2.0, see each file's header). They
+import the vendored files and use their definitions unchanged; statements/132.lean follows the
+definitions of the open formal-conjectures pull request #4389 (Apache-2.0).

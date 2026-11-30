@@ -53,5 +53,47 @@
     "problem": "test-0",
     "expect": "verified",
     "lint": false
+  },
+  "answer-good-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-good.lean",
+    "expect": "verified",
+    "lint": true
+  },
+  "answer-lhs-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-lhs.lean",
+    "expect": "answer",
+    "lint": true
+  },
+  "answer-lhs-helper-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-lhs-helper.lean",
+    "expect": "answer",
+    "lint": true
+  },
+  "answer-choose-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-choose.lean",
+    "expect": "answer",
+    "lint": true
+  },
+  "answer-choose-helper-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-choose-helper.lean",
+    "expect": "answer",
+    "lint": true
+  },
+  "answer-alias-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-alias.lean",
+    "expect": "answer",
+    "lint": true
+  },
+  "answer-let-proof.lean": {
+    "problem": "test-1",
+    "answer": "answer-let.lean",
+    "expect": "answer",
+    "lint": true
   }
 }

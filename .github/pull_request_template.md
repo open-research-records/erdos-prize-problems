@@ -4,6 +4,10 @@ A submission PR adds exactly one file and changes nothing else:
 Line 1 must be the problem's import, e.g.  import FormalConjectures.ErdosProblems.«20»
 and the file must prove one of the problem's targets (see the README table), e.g.
   theorem solution : type_of% @Erdos20.erdos_20 := by ...
+For a target with an explicit answer, also add
+  proofs/<n>/<your-github-login>-<yyyymmdd>.answer.lean
+(line 1: the problem's import; it defines `answer`), and start the proof file with  import Answer
+The answer must be an explicit formula: see the README, "Problems that ask for a formula".
 -->
 
 **Problem:** <!-- the number -->

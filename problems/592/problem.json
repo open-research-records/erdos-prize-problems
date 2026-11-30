@@ -1,0 +1,60 @@
+{
+  "number": 592,
+  "url": "https://www.erdosproblems.com/592",
+  "prize": {
+    "usd": 1000,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "deciding which countable β have ω^β → (ω^β, 3)²"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/592.lean",
+    "module": "statements.«592»",
+    "reason": "The upstream main theorem's answer is sorry'd, closed by Iff.rfl. Here the target is the case erdosproblems.com lists as open (β = ω^γ, γ a sum of exactly three indecomposables), with an explicit criterion that must pass the answer audit.",
+    "corrects": {
+      "source": "google-deepmind/formal-conjectures",
+      "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+      "file": "upstream/FormalConjectures/ErdosProblems/592.lean"
+    }
+  },
+  "answer": {
+    "target": "Erdos592.Target",
+    "type": "Ordinal.{0} → Ordinal.{0} → Ordinal.{0} → Prop",
+    "describes": "a quantifier-free criterion on a ≥ b ≥ c, built from ordinal arithmetic, that decides the relation for γ = ω^a + ω^b + ω^c",
+    "extra_free": [
+      "Ordinal.omega0",
+      "Ordinal.log",
+      "Order.succ",
+      "Order.IsSuccLimit",
+      "Order.IsSuccPrelimit"
+    ],
+    "extra_typed_types": [
+      "Ordinal"
+    ],
+    "extra_base_types": [
+      "Ordinal"
+    ],
+    "extra_scalar_types": [
+      "Ordinal"
+    ]
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos592.Target",
+      "negated": false,
+      "uses_answer": true,
+      "type": "Erdos592.Target answer"
+    }
+  ],
+  "accepts_negation": false,
+  "note": "Galvin–Larson reduced the question to β = ω^γ; Schipperus settled γ a sum of one, two, or at least four indecomposable ordinals. The open case is exactly three; this target is that case, which completes the characterisation."
+}

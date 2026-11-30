@@ -1,0 +1,53 @@
+{
+  "number": 500,
+  "url": "https://www.erdosproblems.com/500",
+  "prize": {
+    "usd": 500,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "the value of ex_3(n, K_4^3) (Turán density of K_4^3)"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/500.lean",
+    "module": "statements.«500»",
+    "reason": "The upstream main theorem (and its asymptotic variant) have sorry'd answers, closed by rfl or limUnder. Here the density must pass the answer audit. Turán's conjecture is the upstream variant, unchanged.",
+    "corrects": {
+      "source": "google-deepmind/formal-conjectures",
+      "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+      "file": "upstream/FormalConjectures/ErdosProblems/500.lean"
+    }
+  },
+  "answer": {
+    "target": "Erdos500.Target",
+    "type": "ℝ",
+    "describes": "the explicit Turán density lim ex_3(n, K_4^3)/C(n, 3)"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos500.erdos_500.variants.turan_conjecture",
+      "negated": false,
+      "type": "type_of% @Erdos500.erdos_500.variants.turan_conjecture",
+      "note": "Turán's conjecture: ex_3(n, K_4^3) ~ (5/9) C(n, 3)."
+    },
+    {
+      "theorem": "value",
+      "kind": "proof",
+      "upstream": "Erdos500.Target",
+      "negated": false,
+      "uses_answer": true,
+      "type": "Erdos500.Target answer",
+      "note": "The density, as an explicit number (5/9 or any other)."
+    }
+  ],
+  "accepts_negation": false,
+  "note": "The $500 is for the value. Turán's conjecture (5/9) is the expected answer; another explicit value is accepted through 'value'. A bare disproof of 5/9 is not accepted: it does not give the value. This is the case (k, r) = (4, 3) of Erdős Problem 712, which accepts it too: it is one $500 (Erdős's offer for any one pair k > r > 2), not two: a (4, 3) proof verifies both entries here but claims one prize."
+}

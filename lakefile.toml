@@ -35,10 +35,28 @@ warn.sorry = false
 [[lean_lib]]
 name = "TestProblems"
 srcDir = "checker/testproblems"
-roots = ["TestProblems.Zero"]
+roots = ["TestProblems.Zero", "TestProblems.One"]
 
-# The two modules the checker writes for each run (both git-ignored): Challenge.lean holds the
-# target statement, generated from problems/<n>/problem.json; Solution.lean is the submitted file.
+# Statements written in this repository where the formal-conjectures one is wrong or unusable
+# (statements/<n>.lean, module statements.«<n>»); each file says what it corrects.
+[[lean_lib]]
+name = "Statements"
+srcDir = "."
+globs = ["statements.+"]
+[lean_lib.leanOptions]
+warn.sorry = false
+
+# The answer audit (trusted): decides whether a submitted answer is an explicit formula.
+[[lean_lib]]
+name = "AnswerAudit"
+srcDir = "checker/answercheck"
+
+# The modules the checker writes for each run (all git-ignored): Challenge.lean holds the target
+# statement, generated from problems/<n>/problem.json; Solution.lean is the submitted proof file;
+# Answer.lean is the submitted answer file, for targets that ask for an explicit answer.
+[[lean_lib]]
+name = "Answer"
+
 [[lean_lib]]
 name = "Challenge"
 

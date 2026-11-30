@@ -1,0 +1,61 @@
+{
+  "number": 687,
+  "url": "https://www.erdosproblems.com/687",
+  "prize": {
+    "usd": 1000,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "'the maximum of $1000 dollars and 1/2 my total savings for clearing up of this problem'"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/687.lean",
+    "module": "statements.«687»",
+    "reason": "The upstream part (i) has a sorry'd answer, closed by taking the answer to be Y itself. Here the answer is a parameter that must pass the answer audit. Part (iii) is the upstream theorem, unchanged.",
+    "corrects": {
+      "source": "google-deepmind/formal-conjectures",
+      "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+      "file": "upstream/FormalConjectures/ErdosProblems/687.lean"
+    }
+  },
+  "answer": {
+    "target": "Erdos687.Target",
+    "type": "ℕ → ℝ",
+    "describes": "an explicit formula with Y(x) =Θ answer x"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos687.Target",
+      "negated": false,
+      "uses_answer": true,
+      "type": "Erdos687.Target answer",
+      "note": "Part (i): Y(x) up to constant factors, with an explicit formula."
+    },
+    {
+      "theorem": "part_iii",
+      "kind": "proof",
+      "upstream": "Erdos687.erdos_687.parts.iii",
+      "negated": false,
+      "type": "type_of% @Erdos687.erdos_687.parts.iii",
+      "note": "Part (iii): Y(x) ≪ x^(1+ε) for every ε > 0."
+    },
+    {
+      "theorem": "part_iii_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos687.erdos_687.parts.iii",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos687.erdos_687.parts.iii)",
+      "note": "Part (iii) is false."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "Erdős offered 'the maximum of $1000 dollars and 1/2 my total savings for clearing up of this problem', not a prize for a single statement. Part (i) (the order of magnitude, with an explicit formula) is the closest single target; part (iii) and its negation are accepted as well, but whether either alone earns the prize is for erdosproblems.com to say. Part (ii) is already proved, with a linked formal proof. The upstream docstring of erdos_687.variants.fgkmt calls Ford–Green–Konyagin–Maynard–Tao the best lower bound; that is stale: erdosproblems.com now gives Y(x) ≫ x log x / log log log x. No target depends on it."
+}

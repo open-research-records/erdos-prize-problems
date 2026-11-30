@@ -14,7 +14,8 @@ fresh runner that does not believe the first one.
 1. **No PR code, and the proof is data.** The workflow file, the checker, the problem files, the
    vendored statements and the lakefile are checked out from the default branch; the PR head is
    never checked out. `submission-shape` lists the PR's files through the API and fails any PR that
-   does more than add one `proofs/<n>/<login>-<yyyymmdd>.lean` file, so a PR that edits
+   does more than add one `proofs/<n>/<login>-<yyyymmdd>.lean` file (plus, for a problem that asks
+   for an explicit answer, its `.answer.lean` file), so a PR that edits
    `checker/`, `.github/`, `problems/` or `upstream/` cannot pass; if it also contains a proof
    file, the default-branch checker still checks that file. The file is downloaded as a git blob
    by sha through the API, at most 1 MB, and handed to the other jobs as an artifact.
@@ -80,6 +81,16 @@ fresh runner that does not believe the first one.
 8. **Bounded runs.** One run per PR at a time (`concurrency: pr-<number>`, older runs cancelled),
    a 20-minute sandbox limit for compile, 25 minutes for verify, and job timeouts above both.
 
+9. **Answers are audited like proofs are checked.** For a target with an explicit answer, the
+   answer file is linted like a proof, compiled in the same sandbox, and the trusted Challenge
+   imports it (so the target is `Target answer` with the submitted `answer`). The answer audit
+   (`checker/answercheck/AnswerAudit.lean`, default branch only) then loads the compiled answer in
+   the sandbox and refuses any answer that is not an explicit formula (README, "Problems that ask
+   for a formula"). It reads the same kind of untrusted `.olean` the exporter reads, and the lint
+   has already refused anything in the answer file that could run code at elaboration time. Its
+   output is one marked JSON line; the answer file cannot print (no `#` commands), so it cannot
+   forge it.
+
 Records are not written by CI: a maintainer merges verified proofs.
 
 ## Residual risks
@@ -105,6 +116,12 @@ Records are not written by CI: a maintainer merges verified proofs.
 - **The lint is a filter, not a parser.** It is deliberately conservative and is not relied on for
   soundness: every check it makes is repeated by comparator (axioms, statement) or contained by the
   sandbox (code execution).
+- **The answer audit is a grammar over a list, not a proof of explicitness.** It refuses
+  everything outside the grammar. Its risk is a list entry that can encode a computation: sums,
+  rounding and remainders are kept to constant subterms for that reason, and binders, partial
+  application, function-typed values and non-standard instances are refused. Instances are
+  compared with the ones Lean synthesises in an environment where the answer file could not add
+  any. The attacks that broke the first version are kept as tests.
 - **Statement faithfulness is not a security property.** A Lean statement that says less than the
   problem can be proved without settling the problem. That is what human review of statements and
   issue reports are for.

@@ -1,0 +1,59 @@
+{
+  "number": 708,
+  "url": "https://www.erdosproblems.com/708",
+  "prize": {
+    "usd": 100,
+    "original": "or ₹1000, whichever is more",
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "a proof or a disproof"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/708.lean",
+    "module": "statements.«708»",
+    "reason": "formal-conjectures has no file for this problem (open pull requests #4388, #8104). Stated without g, so no sInf of a possibly empty set."
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos708.erdos_708.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos708.erdos_708.parts.i",
+      "note": "g(n) ≤ (2 + o(1)) n."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos708.erdos_708.parts.i",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos708.erdos_708.parts.i)",
+      "note": "g(n) > (2 + ε) n infinitely often, for some ε > 0."
+    },
+    {
+      "theorem": "part_ii",
+      "kind": "proof",
+      "upstream": "Erdos708.erdos_708.parts.ii",
+      "negated": false,
+      "type": "type_of% @Erdos708.erdos_708.parts.ii",
+      "note": "g(n) ≤ 2n for every n."
+    },
+    {
+      "theorem": "part_ii_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos708.erdos_708.parts.ii",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos708.erdos_708.parts.ii)",
+      "note": "g(n) > 2n for some n."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "$100 or 1000 rupees, whichever is more, for a proof or a disproof; the page does not split it between the two questions."
+}

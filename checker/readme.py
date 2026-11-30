@@ -16,21 +16,37 @@ START, END = "<!-- problems:start -->", "<!-- problems:end -->"
 
 def money(p: dict) -> str:
     s = f"${p['prize']['usd']:,}"
-    if p["prize"].get("original"):
-        s += f" ({p['prize']['original']})"
+    extra = [p["prize"]["original"]] if p["prize"].get("original") else []
+    if p["prize"].get("site_shows_usd"):
+        extra.append(f"site shows ${p['prize']['site_shows_usd']:,}")
+    if extra:
+        s += f" ({'; '.join(extra)})"
     return s
+
+
+def target_cell(p: dict, t: dict) -> str:
+    cell = f"`{t['theorem']}`: `{t['type']}`"
+    if t.get("uses_answer"):
+        cell += f" with an explicit `answer : {p['answer']['type']}`"
+    return cell
+
+
+def statement_cell(p: dict) -> str:
+    if p["statement"]["source"] == "this repository":
+        return f"[ours]({p['statement']['file']})"
+    return "formal-conjectures"
 
 
 def table(problems: list[dict]) -> str:
     rows = [
-        "| # | prize | targets (theorem name: statement) | disproof accepted | status |",
-        "|---|---:|---|---|---|",
+        "| # | prize | targets (theorem name: statement) | disproof accepted | statement | status |",
+        "|---|---:|---|---|---|---|",
     ]
     for p in problems:
-        targets = "<br>".join(f"`{t['theorem']}`: `{t['type']}`" for t in p["targets"])
+        targets = "<br>".join(target_cell(p, t) for t in p["targets"])
         rows.append(
             f"| [{p['number']}]({p['url']}) | {money(p)} | {targets} | {'yes' if p['accepts_negation'] else 'no'} "
-            f"| {p['status']['value']} |"
+            f"| {statement_cell(p)} | {p['status']['value']} |"
         )
     return "\n".join(rows)
 

@@ -11,10 +11,18 @@ from checker.readme import main as readme_main
 
 LAUNCH = {19, 20, 28, 30, 39, 41, 50, 52, 64, 66, 78, 86, 89, 101, 104, 107, 114, 120, 128, 159, 241, 564,
           588, 595, 647, 661, 713, 1029, 1052, 1135, 7, 18, 99, 470, 552}
+# Added 2026-11-30: statements fixed here instead of delisted (problems/<n>/problem.json says how).
+FIXED = {142, 687, 40, 161, 712, 592, 77, 500, 165, 32, 711, 710, 1191, 132, 708}
+# Deliberately not listed (README "Not listed").
+NOT_LISTED = {3, 138, 604, 593, 671, 601, 474, 634}
 
 
 def test_launch_set():
-    assert {p["number"] for p in all_problems()} == LAUNCH
+    assert {p["number"] for p in all_problems()} == LAUNCH | FIXED
+    assert not NOT_LISTED & {p["number"] for p in all_problems()}
+    readme = (REPO_ROOT / "README.md").read_text()
+    for n in NOT_LISTED:
+        assert f"| [{n}](https://www.erdosproblems.com/{n}) |" in readme.split("## Not listed")[1], n
 
 
 def test_test_problem_hidden():
@@ -29,21 +37,40 @@ def test_problem_file(p):
     assert p["url"] == f"https://www.erdosproblems.com/{n}"
     assert p["prize"]["usd"] > 0 and p["prize"]["paid_by_this_repository"] is False
     assert p["status"]["commit"] == "3d9fd1caec27bb400ff4a92a513a29965bd99695"
-    assert p["statement"]["commit"] == "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc"
-    assert p["statement"]["module"] == f"FormalConjectures.ErdosProblems.«{n}»"
-    src = (REPO_ROOT / p["statement"]["file"]).read_text()
+    st = p["statement"]
+    src = (REPO_ROOT / st["file"]).read_text()
     assert "Copyright" in src.split("\n", 3)[1]  # licence header kept
+    sources = [src]
+    if st["source"] == "this repository":
+        assert st["module"] == f"statements.«{n}»" and st["file"] == f"statements/{n}.lean"
+        assert st["reason"]
+        assert "Apache License" in src.split("-/", 1)[0]
+        if "corrects" in st:
+            assert st["corrects"]["commit"] == "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc"
+            up = (REPO_ROOT / st["corrects"]["file"]).read_text()
+            assert f"import FormalConjectures.ErdosProblems.«{n}»" in src and st["corrects"]["file"] in src
+            sources.append(up)
+    else:
+        assert st["source"] == "google-deepmind/formal-conjectures"
+        assert st["commit"] == "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc"
+        assert st["module"] == f"FormalConjectures.ErdosProblems.«{n}»"
     names = [t["theorem"] for t in p["targets"]]
     assert names[0] == "solution" and len(set(names)) == len(names)
     assert p["accepts_negation"] == any(t["kind"] == "disproof" for t in p["targets"])
     for t in p["targets"]:
         ns, _, short = t["upstream"].partition(".")
         assert ns == f"Erdos{n}"
-        assert re.search(rf"^theorem {re.escape(short)}\b", src, re.M), t["upstream"]
+        assert re.fullmatch(r"[a-z_]+", t["theorem"])
+        if t.get("uses_answer"):
+            assert short == "Target" and st["source"] == "this repository"
+            assert re.search(r"^def Target \(answer : ", src, re.M)
+            assert p["answer"]["target"] == t["upstream"] and t["type"] == f"{t['upstream']} answer"
+            assert not t["negated"] and t["kind"] == "proof"
+            continue
+        assert any(re.search(rf"^theorem {re.escape(short)}\b", x, re.M) for x in sources), t["upstream"]
         assert "answer" not in short
         expect = f"type_of% @{t['upstream']}"
         assert t["type"] == (f"¬ ({expect})" if t["negated"] else expect)
-        assert re.fullmatch(r"[a-z_]+", t["theorem"])
 
 
 def test_review_choices():
@@ -56,6 +83,18 @@ def test_review_choices():
     for n in (66, 159, 107, 99):
         assert by[n]["accepts_negation"]
     assert not by[595]["accepts_negation"]  # not disprovable
+    # second wave (2026-11-30): agreed upstream variants
+    assert by[40]["targets"][0]["upstream"] == "Erdos40.erdos_40.variants.weaker" and by[40]["accepts_negation"]
+    assert by[500]["targets"][0]["upstream"] == "Erdos500.erdos_500.variants.turan_conjecture"
+    assert by[165]["targets"][0]["upstream"] == "Erdos165.erdos_165.variants.conjecture"
+    assert not any(t["negated"] for t in by[165]["targets"])  # a bare disproof gives no formula
+    assert by[32]["targets"][0]["upstream"] == "Erdos32.erdos_32.variants.log_bound" and by[32]["accepts_negation"]
+    assert by[711]["targets"][0]["upstream"] == "Erdos711.erdos_711.parts.i"
+    assert any(t["upstream"] == "Erdos161.erdos_161.parts.ii" for t in by[161]["targets"])
+    assert any(t["upstream"] == "Erdos687.erdos_687.parts.iii" and t["negated"] for t in by[687]["targets"])
+    # every sorry'd-answer main theorem is replaced by an answer target
+    for n in (142, 687, 161, 712, 592, 77, 500, 165, 710, 1191):
+        assert any(t.get("uses_answer") for t in by[n]["targets"]), n
 
 
 def test_challenge_source():

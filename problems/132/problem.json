@@ -1,0 +1,58 @@
+{
+  "number": 132,
+  "url": "https://www.erdosproblems.com/132",
+  "prize": {
+    "usd": 100,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "'any nontrivial result'"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "this repository",
+    "file": "statements/132.lean",
+    "module": "statements.«132»",
+    "reason": "formal-conjectures has no file for this problem; the statement follows its open pull request #4389."
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos132.erdos_132.parts.i",
+      "negated": false,
+      "type": "type_of% @Erdos132.erdos_132.parts.i",
+      "note": "Every set of n ≥ 5 points in the plane has two rare distances."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos132.erdos_132.parts.i",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos132.erdos_132.parts.i)",
+      "note": "Some set of n ≥ 5 points has only one rare distance."
+    },
+    {
+      "theorem": "part_ii",
+      "kind": "proof",
+      "upstream": "Erdos132.erdos_132.parts.ii",
+      "negated": false,
+      "type": "type_of% @Erdos132.erdos_132.parts.ii",
+      "note": "The least number of rare distances tends to infinity."
+    },
+    {
+      "theorem": "part_ii_disproof",
+      "kind": "disproof",
+      "upstream": "Erdos132.erdos_132.parts.ii",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos132.erdos_132.parts.ii)",
+      "note": "The least number of rare distances does not tend to infinity."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "Erdős offered $100 for 'any nontrivial result' on these questions; a proof or disproof of either part would be one, but the site decides."
+}

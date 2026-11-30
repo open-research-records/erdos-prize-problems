@@ -1,0 +1,42 @@
+{
+  "number": 32,
+  "url": "https://www.erdosproblems.com/32",
+  "prize": {
+    "usd": 50,
+    "offered_by": "Paul Erdős",
+    "paid_by_this_repository": false,
+    "terms": "Paid, if at all, under the rules on erdosproblems.com; this repository pays nothing and takes no cut.",
+    "attaches_to": "whether O(log N) is achievable (Guy)"
+  },
+  "status": {
+    "value": "open",
+    "source": "teorth/erdosproblems data/problems.yaml",
+    "commit": "3d9fd1caec27bb400ff4a92a513a29965bd99695"
+  },
+  "statement": {
+    "source": "google-deepmind/formal-conjectures",
+    "commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+    "file": "upstream/FormalConjectures/ErdosProblems/32.lean",
+    "module": "FormalConjectures.ErdosProblems.«32»"
+  },
+  "targets": [
+    {
+      "theorem": "solution",
+      "kind": "proof",
+      "upstream": "Erdos32.erdos_32.variants.log_bound",
+      "negated": false,
+      "type": "type_of% @Erdos32.erdos_32.variants.log_bound",
+      "note": "An additive complement of the primes with O(log N) elements up to N exists."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos32.erdos_32.variants.log_bound",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos32.erdos_32.variants.log_bound)",
+      "note": "No additive complement of the primes has O(log N) elements up to N."
+    }
+  ],
+  "accepts_negation": true,
+  "note": "Guy reports Erdős's $50 is for deciding whether O(log N) can be achieved; that is the upstream variant log_bound, not the main theorem erdos_32 (o((log N)²))."
+}
