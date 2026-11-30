@@ -15,6 +15,8 @@ START, END = "<!-- problems:start -->", "<!-- problems:end -->"
 
 
 def money(p: dict) -> str:
+    if p["prize"].get("unclear"):
+        return f"prize unclear (site shows ${p['prize']['usd']:,})"
     s = f"${p['prize']['usd']:,}"
     extra = [p["prize"]["original"]] if p["prize"].get("original") else []
     if p["prize"].get("site_shows_usd"):
@@ -28,6 +30,8 @@ def target_cell(p: dict, t: dict) -> str:
     cell = f"`{t['theorem']}`: `{t['type']}`"
     if t.get("uses_answer"):
         cell += f" with an explicit `answer : {p['answer']['type']}`"
+    if t.get("label"):
+        cell += f" ({t['label']})"
     return cell
 
 

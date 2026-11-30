@@ -1,6 +1,6 @@
 # Erdős prize problems in Lean
 
-Fifty open problems from [erdosproblems.com](https://www.erdosproblems.com) that carry a prize
+Fifty-one open problems from [erdosproblems.com](https://www.erdosproblems.com) that carry a prize
 offered by Paul Erdős, each with a Lean 4 statement: most from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures), and,
 where that statement is wrong or unusable, one written here. Anyone can submit a Lean proof (or,
@@ -22,7 +22,9 @@ fifteen problems added then (£25 for #647 is shown there as $44; 2000 rupees fo
 shows $78 for both parts, 1000 rupees each, and since part (ii) is solved we show about $39 for the
 open part (i)). #77's $250 is shown on the site without saying what it is for; reading it as the
 prize for the value is ours (Erdős's stated offers are $100 for existence and $1,000, later
-$10,000, for non-existence). Where the prize is for a different or wider question than a
+$10,000, for non-existence). For #604 the site shows $500 but says it is unclear which form of
+the question it is for, so the table shows "prize unclear": the listed open form (n/√log n) does
+not claim it. Where the prize is for a different or wider question than a
 target settles, the problem's note says so. Open/solved status is from [teorth/erdosproblems](https://github.com/teorth/erdosproblems)
 `data/problems.yaml` at commit `3d9fd1c`; erdosproblems.com is the authority when the two differ.
 
@@ -94,15 +96,16 @@ formal-conjectures theorem `X`, so the target is exactly that statement (or its 
 | [142](https://www.erdosproblems.com/142) | $10,000 | `solution`: `Erdos142.Target answer` with an explicit `answer : ℕ → ℕ → ℝ` | no | [ours](statements/142.lean) | open |
 | [159](https://www.erdosproblems.com/159) | $100 | `solution`: `type_of% @Erdos159.erdos_159`<br>`disproof`: `¬ (type_of% @Erdos159.erdos_159)` | yes | formal-conjectures | open |
 | [161](https://www.erdosproblems.com/161) | $500 | `solution`: `Erdos161.Target answer` with an explicit `answer : ℕ → Set (ℝ × ℝ)`<br>`part_ii`: `type_of% @Erdos161.erdos_161.parts.ii`<br>`part_ii_disproof`: `¬ (type_of% @Erdos161.erdos_161.parts.ii)` | yes | [ours](statements/161.lean) | open |
-| [165](https://www.erdosproblems.com/165) | $250 | `solution`: `type_of% @Erdos165.erdos_165.variants.conjecture`<br>`formula`: `Erdos165.Target answer` with an explicit `answer : ℕ → ℝ` | no | [ours](statements/165.lean) | open |
+| [165](https://www.erdosproblems.com/165) | $250 | `solution`: `type_of% @Erdos165.erdos_165.variants.conjecture`<br>`formula`: `Erdos165.Target answer` with an explicit `answer : ℕ → ℝ`<br>`disproof`: `¬ (type_of% @Erdos165.erdos_165.variants.conjecture)` (rules the conjectured value out; no prize claimed) | yes | [ours](statements/165.lean) | open |
 | [241](https://www.erdosproblems.com/241) | $100 | `solution`: `type_of% @Erdos241.erdos_241`<br>`disproof`: `¬ (type_of% @Erdos241.erdos_241)` | yes | formal-conjectures | open |
 | [470](https://www.erdosproblems.com/470) | $10 | `solution`: `type_of% @Erdos470.erdos_470.parts.i`<br>`disproof`: `¬ (type_of% @Erdos470.erdos_470.parts.i)` | yes | formal-conjectures | open |
-| [500](https://www.erdosproblems.com/500) | $500 | `solution`: `type_of% @Erdos500.erdos_500.variants.turan_conjecture`<br>`value`: `Erdos500.Target answer` with an explicit `answer : ℝ` | no | [ours](statements/500.lean) | open |
+| [500](https://www.erdosproblems.com/500) | $500 | `solution`: `type_of% @Erdos500.erdos_500.variants.turan_conjecture`<br>`value`: `Erdos500.Target answer` with an explicit `answer : ℝ`<br>`disproof`: `¬ (type_of% @Erdos500.erdos_500.variants.turan_conjecture)` (rules the conjectured value out; no prize claimed) | yes | [ours](statements/500.lean) | open |
 | [552](https://www.erdosproblems.com/552) | $100 | `solution`: `type_of% @Erdos552.erdos_552.parts.ii`<br>`disproof`: `¬ (type_of% @Erdos552.erdos_552.parts.ii)` | yes | formal-conjectures | open |
 | [564](https://www.erdosproblems.com/564) | $500 | `solution`: `type_of% @Erdos564.erdos_564` | no | formal-conjectures | open |
 | [588](https://www.erdosproblems.com/588) | $100 | `solution`: `type_of% @Erdos588.erdos_588`<br>`disproof`: `¬ (type_of% @Erdos588.erdos_588)` | yes | formal-conjectures | open |
 | [592](https://www.erdosproblems.com/592) | $1,000 | `solution`: `Erdos592.Target answer` with an explicit `answer : Ordinal.{0} → Ordinal.{0} → Ordinal.{0} → Prop` | no | [ours](statements/592.lean) | open |
 | [595](https://www.erdosproblems.com/595) | $250 | `solution`: `type_of% @Erdos595.erdos_595` | no | formal-conjectures | not disprovable |
+| [604](https://www.erdosproblems.com/604) | prize unclear (site shows $500) | `solution`: `type_of% @Erdos604.erdos_604.variants.sqrt_log`<br>`disproof`: `¬ (type_of% @Erdos604.erdos_604.variants.sqrt_log)` | yes | formal-conjectures | open |
 | [647](https://www.erdosproblems.com/647) | $44 (£25) | `solution`: `type_of% @Erdos647.erdos_647`<br>`disproof`: `¬ (type_of% @Erdos647.erdos_647)` | yes | formal-conjectures | verifiable |
 | [661](https://www.erdosproblems.com/661) | $50 | `solution`: `type_of% @Erdos661.erdos_661` | no | formal-conjectures | open |
 | [687](https://www.erdosproblems.com/687) | $1,000 | `solution`: `Erdos687.Target answer` with an explicit `answer : ℕ → ℝ`<br>`part_iii`: `type_of% @Erdos687.erdos_687.parts.iii`<br>`part_iii_disproof`: `¬ (type_of% @Erdos687.erdos_687.parts.iii)` | yes | [ours](statements/687.lean) | open |
@@ -185,7 +188,6 @@ Open prize problems on erdosproblems.com that are not in the table, and why:
 |---|---:|---|
 | [3](https://www.erdosproblems.com/3) | $5,000 | Solved: erdosproblems.com links a formal proof (openai/math); formal-conjectures marks it solved. |
 | [138](https://www.erdosproblems.com/138) | $500 | Solved: erdosproblems.com links a formal proof of W(k)^(1/k) → ∞; formal-conjectures marks it solved. |
-| [604](https://www.erdosproblems.com/604) | $500 | The n^(1-o(1)) form is solved with a formal proof (formal-conjectures); the page says it is unclear which form the prize is for. |
 | [593](https://www.erdosproblems.com/593) | $500 | Solved by the claimants' account, with two independent Lean proofs of the characterisation (E. Li, arXiv:2606.24882, and S. Petkov); not yet marked on erdosproblems.com. |
 | [671](https://www.erdosproblems.com/671) | $250 | Solved by the claimants' account, with a Lean proof (forum, June–July 2026); not yet marked on erdosproblems.com. |
 | [601](https://www.erdosproblems.com/601) | $500 | Independent of ZFC at the ordinal the prizes name (Baumgartner–Larson under ◇, Larson under Martin's axiom); no Lean statement can be proved or refuted. |

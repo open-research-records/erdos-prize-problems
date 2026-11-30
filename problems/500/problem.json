@@ -46,8 +46,17 @@
       "uses_answer": true,
       "type": "Erdos500.Target answer",
       "note": "The density, as an explicit number (5/9 or any other)."
+    },
+    {
+      "theorem": "disproof",
+      "kind": "disproof",
+      "upstream": "Erdos500.erdos_500.variants.turan_conjecture",
+      "negated": true,
+      "type": "¬ (type_of% @Erdos500.erdos_500.variants.turan_conjecture)",
+      "label": "rules the conjectured value out; no prize claimed",
+      "note": "The conjectured Turán density 5/9 is false. This rules the conjectured value out but does not find the value: no prize is claimed for it."
     }
   ],
-  "accepts_negation": false,
-  "note": "The $500 is for the value. Turán's conjecture (5/9) is the expected answer; another explicit value is accepted through 'value'. A bare disproof of 5/9 is not accepted: it does not give the value. This is the case (k, r) = (4, 3) of Erdős Problem 712, which accepts it too: it is one $500 (Erdős's offer for any one pair k > r > 2), not two: a (4, 3) proof verifies both entries here but claims one prize."
+  "accepts_negation": true,
+  "note": "The $500 is for the value. Turán's conjecture (5/9) is the expected answer; another explicit value is accepted through 'value'. A disproof of 5/9 is accepted as a result (disproof (rules the conjectured value out; no prize claimed)); the prize stays on finding the value. This is the case (k, r) = (4, 3) of Erdős Problem 712, which accepts it too: it is one $500 (Erdős's offer for any one pair k > r > 2), not two: a (4, 3) proof verifies both entries here but claims one prize."
 }
